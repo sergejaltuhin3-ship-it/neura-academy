@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОТТО — ИИ-ведущий для стримов · OTMETKI.APP</title>
+<meta name="description" content="ОТТО — 3D-робот, который сам ведёт прямой эфир: отвечает чату голосом, поёт на заказ, проводит игры и благодарит за донаты. Смотрите на Twitch или закажите своего ИИ-ведущего в OTMETKI.APP.">
+<meta property="og:title" content="ОТТО — ИИ-ведущий для стримов"><meta property="og:image" content="https://otmetki.app/img/otto-og.jpg"><meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#07070b;color:#f3f0e8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-weight:800;letter-spacing:.5px;text-decoration:none}.logo b{color:#e9b949}
+.nav a{margin-left:18px;text-decoration:none;color:#c9c3b4;font-size:14px}.nav a:hover{color:#fff}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:30px 0 60px;position:relative}
+.hero:before{content:"";position:absolute;right:5%;top:0;width:520px;height:520px;border-radius:50%;background:radial-gradient(#e9b94955,transparent 65%);filter:blur(20px);z-index:-1}
+.kick{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#e9b949;border:1px solid #e9b94955;border-radius:99px;padding:5px 12px}
+.live{width:8px;height:8px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 10px #ff3b5c;animation:p 1.4s infinite}@keyframes p{50%{opacity:.3}}
+h1{font-size:clamp(40px,6vw,72px);line-height:1.02;margin:16px 0}
+h1 span{background:linear-gradient(90deg,#ffe29a,#e9b949,#b8862b);-webkit-background-clip:text;color:transparent}
+.lead{color:#cfc9bb;font-size:18px;max-width:560px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-block;padding:14px 22px;border-radius:14px;font-weight:700;text-decoration:none}
+.gold{background:linear-gradient(135deg,#ffe29a,#e9b949);color:#141006}
+.tw{background:#9146ff;color:#fff}.ghost{border:1px solid #ffffff30}
+.robot{text-align:center}.robot img{width:min(380px,90%);filter:drop-shadow(0 30px 60px #e9b94944);animation:f 4s ease-in-out infinite}@keyframes f{50%{transform:translateY(-14px)}}
+section{padding:60px 0;border-top:1px solid #ffffff10}
+h2{font-size:clamp(28px,4vw,42px);margin:0 0 10px}.sub{color:#a9a395;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(160deg,#16141c,#0d0c12);border:1px solid #e9b94922;border-radius:20px;padding:22px}
+.card .i{font-size:28px}.card h3{margin:10px 0 6px;font-size:18px}.card p{margin:0;color:#b7b1a3;font-size:14px}
+.player{aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid #9146ff66;background:#000;box-shadow:0 20px 80px #9146ff22}
+.player iframe{width:100%;height:100%;border:0}
+.plats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.plat{border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;font-size:14px;text-decoration:none}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pbox{border-radius:22px;padding:26px;background:#121018;border:1px solid #ffffff18}
+.pbox.feat{background:linear-gradient(150deg,#2a2210,#121018);border-color:#e9b94977}
+.pbox ul{padding-left:18px;color:#cfc9bb;font-size:15px}.pbox .p{font-size:28px;font-weight:800;color:#ffe29a;margin:6px 0}
+.don{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center}
+.bar{height:16px;border-radius:99px;background:#ffffff14;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#e9b949,#ff6fb1)}
+footer{padding:30px 0;color:#7d7869;font-size:13px;border-top:1px solid #ffffff10}
+@media(max-width:820px){.hero,.don,.price{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.nav{display:none}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<header><a class="logo" href="/">OTMETKI<b>.</b>APP</a><nav class="nav"><a href="#watch">Эфир</a><a href="#can">Что умеет</a><a href="#order">Заказать</a><a href="#support">Поддержать</a></nav></header>
+
+<div class="hero">
+  <div>
+    <span class="kick"><span class="live"></span> ИИ-ведущий · стримы 24/7</span>
+    <h1>Знакомьтесь, <span>ОТТО</span></h1>
+    <p class="lead">3D-робот, который сам ведёт прямой эфир. Читает чат и отвечает голосом на любом языке, поёт песни на заказ, проводит игры и викторины, меняет погоду и комнаты студии и благодарит за донаты спецэффектами.</p>
+    <div class="btns">
+      <a class="btn tw" href="https://twitch.tv/skadhsnsbd" target="_blank" rel="noopener">Смотреть на Twitch ↗</a>
+      <a class="btn gold" href="https://t.me/otmetki_app_bot?start=otto">Хочу такого ведущего</a>
+    </div>
+  </div>
+  <div class="robot"><img src="/img/otto.webp" alt="ОТТО — 3D-робот ведущий" width="574" height="821"></div>
+</div>
+
+<section id="watch">
+  <h2>Смотрите ОТТО в эфире</h2>
+  <p class="sub">Если сейчас эфир не идёт, в плеере будет запись или заставка канала.</p>
+  <div class="player"><iframe src="https://player.twitch.tv/?channel=skadhsnsbd&parent=otmetki.app&parent=www.otmetki.app&muted=true" allowfullscreen title="ОТТО на Twitch"></iframe></div>
+  <div class="plats">
+    <a class="plat" href="https://twitch.tv/skadhsnsbd" target="_blank" rel="noopener">🟣 Twitch — основной канал</a>
+    <span class="plat">🔵 BIGO LIVE — ID 1056862915</span>
+  </div>
+</section>
+
+<section id="can">
+  <h2>Что умеет ОТТО</h2>
+  <p class="sub">Всё работает само: ведущему не нужен человек у микрофона.</p>
+  <div class="grid">
+    <div class="card"><div class="i">💬</div><h3>Отвечает чату голосом</h3><p>Обращается к зрителям по нику, шутит и поддерживает беседу на любом языке.</p></div>
+    <div class="card"><div class="i">🎤</div><h3>Песни на заказ</h3><p>Сочиняет и исполняет песню про зрителя прямо в эфире.</p></div>
+    <div class="card"><div class="i">🎮</div><h3>Игры и викторины</h3><p>Загадки, голосования, батлы, рейтинг «умников эфира».</p></div>
+    <div class="card"><div class="i">🏠</div><h3>Комнаты и погода</h3><p>Студия, кухня, пляж Паттайи, клуб: переходы с телепортом и своими шутками.</p></div>
+    <div class="card"><div class="i">🎁</div><h3>Донаты и подарки</h3><p>Видит донатера, читает сообщение вслух, запускает эффекты и танцы.</p></div>
+    <div class="card"><div class="i">🎯</div><h3>Цели эфира</h3><p>Шкала сбора, «Король эфира», награды за шаги цели.</p></div>
+  </div>
+</section>
+
+<section id="order">
+  <h2>ИИ-ведущий под ключ</h2>
+  <p class="sub">Для стримеров, брендов и магазинов: свой робот или персонаж, который ведёт эфир вместо вас.</p>
+  <div class="price">
+    <div class="pbox feat"><h3>Настройка под ключ</h3><div class="p">от 30 000 ₽</div>
+      <ul><li>Свой персонаж: робот, маскот бренда или ваш ИИ-двойник</li><li>Голос, характер и шутки под вашу аудиторию</li><li>Оверлей для OBS, комнаты и эффекты</li><li>Подключение чата и донатов: Twitch, BIGO, TikTok, Kick</li></ul>
+      <a class="btn gold" href="https://t.me/otmetki_app_bot?start=otto_order">Обсудить проект</a></div>
+    <div class="pbox"><h3>Подписка с поддержкой</h3><div class="p">от 5 000 ₽/мес</div>
+      <ul><li>Новые игры, песни и комнаты каждый месяц</li><li>Обновления под правила площадок</li><li>Помощь с запуском эфиров</li></ul>
+      <a class="btn ghost" href="https://t.me/otmetki_app_bot?start=otto_sub">Узнать подробнее</a></div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="don">
+    <div>
+      <h2>Поддержать ОТТО</h2>
+      <p class="sub">Собираем на новую видеокарту и рабочее место, чтобы ОТТО работал быстрее и красивее. Каждый донат ОТТО увидит в эфире и поблагодарит.</p>
+      <div class="btns">
+        <a class="btn gold" href="https://web.tribute.tg/d/UV1" target="_blank" rel="noopener">Донат в рублях ↗</a>
+        <a class="btn ghost" href="https://web.tribute.tg/d/UV3" target="_blank" rel="noopener">Донат в $ ↗</a>
+      </div>
+    </div>
+    <div class="card"><h3>🎯 Цель: 550 000 ₽</h3><p>На новую видеокарту и рабочее место</p><a class="btn ghost" style="margin-top:10px" href="https://t.me/tribute/app?startapp=g6Zj" target="_blank" rel="noopener">Открыть сбор ↗</a></div>
+  </div>
+</section>
+</div>
+<footer><div class="wrap">© 2026 OTMETKI.APP · ОТТО — проект студии · <a href="/">Сайты, боты и ИИ-видео</a></div></footer>
+</body></html>

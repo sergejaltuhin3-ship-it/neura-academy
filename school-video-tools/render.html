@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>render</title></head><body style="margin:0;background:#222">
+<canvas id="cv" width="1280" height="720" style="width:640px"></canvas><pre id="log" style="color:#ccc"></pre>
+<script>
+const ACC = {intro:'#9b8cff', cartoon:'#ff8a5c', freelance:'#3ccf86'};
+const GAP = 0.4, SLIDE_GAP = 0.8;
+const cv = document.getElementById('cv'), x = cv.getContext('2d');
+const F = 'Segoe UI, Arial, sans-serif';
+function rr(X,Y,W,H,R){ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W,Y,X+W,Y+H,R); x.arcTo(X+W,Y+H,X,Y+H,R); x.arcTo(X,Y+H,X,Y,R); x.arcTo(X,Y,X+W,Y,R); x.closePath(); }
+function wrap(text, maxW){ const words = text.split(/\s+/), lines = []; let cur = '';
+ for (const w of words){ const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
+ if (cur) lines.push(cur); return lines; }
+function hexA(h, a){ const n = parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function bg(acc){
+ x.fillStyle = '#0b0f1a'; x.fillRect(0,0,1280,720);
+ let g = x.createRadialGradient(1150,-40,0,1150,-40,820); g.addColorStop(0,hexA(acc,.55)); g.addColorStop(1,hexA(acc,0)); x.fillStyle = g; x.fillRect(0,0,1280,720);
+ g = x.createRadialGradient(-60,780,0,-60,780,460); g.addColorStop(0,'rgba(255,90,90,.18)'); g.addColorStop(1,'rgba(255,90,90,0)'); x.fillStyle = g; x.fillRect(0,0,1280,720);
+}
+function robot(cx, cy, r, acc, open){
+ for (const [d,a] of [[r*0.32,.55],[r*0.55,.35],[r*0.82,.2]]){ x.beginPath(); x.arc(cx,cy,r+d,0,7); x.strokeStyle = hexA(acc,a); x.lineWidth = 2; x.stroke(); }
+ x.beginPath(); x.arc(cx,cy,r,0,7); x.fillStyle = '#151b30'; x.fill(); x.lineWidth = r*0.055; x.strokeStyle = acc; x.stroke();
+ x.beginPath(); x.arc(cx, cy-r-r*0.2, r*0.14, 0, 7); x.strokeStyle = '#ff7a6b'; x.lineWidth = 3; x.stroke();
+ x.fillStyle = '#ff7a6b'; rr(cx-r*0.52, cy-r*0.18, r*0.24, r*0.2, r*0.1); x.fill(); rr(cx+r*0.28, cy-r*0.18, r*0.24, r*0.2, r*0.1); x.fill();
+ x.fillStyle = acc; if (open){ rr(cx-r*0.18, cy+r*0.25, r*0.36, r*0.22, r*0.09); } else { rr(cx-r*0.25, cy+r*0.3, r*0.5, r*0.1, r*0.05); } x.fill();
+}
+function frame(L, si, k, tFrac){
+ const acc = ACC[L.course] || '#6f8dff', S = L.slides[si], sent = S.sents[k];
+ bg(acc);
+ x.textBaseline = 'alphabetic';
+ x.font = `700 20px ${F}`; x.fillStyle = '#fff'; x.fillText('NEURA ACADEMY', 64, 64);
+ const hw = x.measureText('NEURA ACADEMY').width;
+ x.font = `600 19px ${F}`; x.fillStyle = '#9aa1b6'; { let ht = `${L.ctitle}  ·  урок ${L.idx+1}: ${L.title}`; if (x.measureText(ht).width > 1100 - hw - 86) ht = `урок ${L.idx+1}: ${L.title}`; x.fillText(ht, 64 + hw + 22, 64); }
+ const pill = `${si+1}/${L.slides.length}`; x.font = `600 19px ${F}`; rr(1131, 40, 86, 32, 16); x.strokeStyle = acc; x.lineWidth = 2; x.stroke(); x.fillStyle = acc; x.textAlign = 'center'; x.fillText(pill, 1174, 63); x.textAlign = 'left';
+ if (si === 0){
+  x.font = `500 25px ${F}`; x.fillStyle = acc; x.fillText(`Урок ${L.idx+1} из 6`, 64, 214);
+  x.font = `800 58px ${F}`; x.fillStyle = '#f2f4fa'; let y = 290; for (const ln of wrap(S.h, 720)) { x.fillText(ln, 64, y); y += 66; }
+  x.font = `400 28px ${F}`; x.fillStyle = '#a7aec2'; y += 12; for (const ln of wrap(L.goal, 700).slice(0,4)) { x.fillText(ln, 64, y); y += 40; }
+  robot(1010, 375, 104, acc, k % 2 === 1);
+ } else {
+  x.font = `800 46px ${F}`; x.fillStyle = '#f2f4fa'; let y = 178; for (const ln of wrap(S.h, 820)) { x.fillText(ln, 64, y); y += 54; }
+  const nb = S.p.length, ns = S.sents.length, show = Math.min(nb, Math.ceil((k+1) * nb / ns));
+  x.font = `400 28px ${F}`; y += 18;
+  for (let i = 0; i < show; i++){
+   const lines = wrap(S.p[i], 760);
+   x.fillStyle = acc; rr(64, y-18, 12, 12, 4); x.fill();
+   x.fillStyle = '#e6e9f2'; for (const ln of lines){ x.fillText(ln, 94, y); y += 38; } y += 12;
+   if (y > 560) break;
+  }
+  robot(1080, 300, 70, acc, k % 2 === 1);
+ }
+ // subtitles
+ x.font = `400 25px ${F}`; const lines = wrap(sent.t, 1040).slice(0,3); const bh = 30 + lines.length * 34, by = 660 - bh;
+ rr(90, by, 1100, bh, 12); x.fillStyle = 'rgba(3,5,10,.86)'; x.fill();
+ x.fillStyle = '#fff'; x.textAlign = 'center'; lines.forEach((ln,i) => x.fillText(ln, 640, by + 15 + 26 + i*34)); x.textAlign = 'left';
+ // progress
+ x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, 714, 1280, 6); x.fillStyle = acc; x.fillRect(0, 714, Math.max(6, 1280 * tFrac), 6);
+}
+(async () => {
+ const plan = await (await fetch('plan.json')).json(), dur = await (await fetch('durations.json')).json();
+ const only = new URLSearchParams(location.search).get('only');
+ const log = document.getElementById('log'); let n = 0;
+ for (const L of plan){
+  if (only && L.lesson !== only) continue;
+  let total = 0; L.slides.forEach(s => s.sents.forEach((q,k) => total += dur[q.f] + (k === s.sents.length-1 ? SLIDE_GAP : GAP)));
+  let t = 0;
+  for (let si = 0; si < L.slides.length; si++) for (let k = 0; k < L.slides[si].sents.length; k++){
+   const q = L.slides[si].sents[k];
+   frame(L, si, k, t / total);
+   t += dur[q.f] + (k === L.slides[si].sents.length-1 ? SLIDE_GAP : GAP);
+   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+   await fetch('/save?name=' + q.f.replace('.wav','.png'), {method:'POST', body: blob});
+   n++;
+  }
+  log.textContent += L.lesson + ' ok\n';
+ }
+ document.title = 'DONE ' + n;
+})();
+</script></body></html>

@@ -1,0 +1,10 @@
+{
+  "_help": "Курсы школы для продажи. paid=true: платный (1-й урок бесплатно, остальные после оплаты). price_text: цена для показа. tribute_product_id: номер продукта в Tribute (после startapp=p в ссылке или из кабинета). buy_link: ссылка Tribute на продукт. chat_id: id закрытой группы курса (-100...), бот должен быть в ней админом с правом приглашать.",
+  "courses": [
+    {"id": "intro",     "title": "ИИ за один вечер",              "paid": false, "price_text": "бесплатно", "tribute_product_id": "", "buy_link": "", "chat_id": ""},
+    {"id": "photo",     "title": "Промпты для фото",              "paid": true,  "price_text": "5 000 ₽",   "tribute_product_id": "", "buy_link": "", "chat_id": ""},
+    {"id": "bot",       "title": "Бот за вечер",                  "paid": true,  "price_text": "5 000 ₽",   "tribute_product_id": "", "buy_link": "", "chat_id": ""},
+    {"id": "cartoon",   "title": "Мультик с ИИ",                  "paid": true,  "price_text": "5 000 ₽",   "tribute_product_id": "", "buy_link": "", "chat_id": ""},
+    {"id": "freelance", "title": "Первые заказы на ИИ-услуги",    "paid": true,  "price_text": "5 000 ₽",   "tribute_product_id": "", "buy_link": "", "chat_id": ""}
+  ]
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://otmetki.app/sitemap.xml

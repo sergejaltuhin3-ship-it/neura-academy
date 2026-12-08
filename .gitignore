@@ -1,0 +1,21 @@
+# секреты: никогда не коммитить
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+*secret*
+*credential*
+# большие медиа: только на ПК
+*.mp4
+*.mov
+*.webm
+*.wav
+*.tgz
+*.zip
+# резервные копии и личное
+backup-*/
+Claude outputs/
+avatar-shilov/
+content-zavod/
+node_modules/
