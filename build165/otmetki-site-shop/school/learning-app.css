@@ -133,3 +133,27 @@ body:has(#study.on) .links a:hover,body:has(#study.on) .links a.mo{background:li
 @media(prefers-reduced-motion:reduce){
  #study *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* Six-level course rail */
+#study .program-head{display:flex;flex-direction:column;gap:2px;padding:3px 4px 11px}
+#study .program-head b{font-size:16px;color:#fff}
+#study .program-head span{font-size:11px;color:#aeb9d8}
+#study .level-list{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--na-line);margin-bottom:12px}
+#study .level-link{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:8px 7px;border:1px solid #52618766;border-radius:12px;background:linear-gradient(130deg,#121d39,#10172d);color:#eaf0ff;text-align:left;cursor:pointer}
+#study .level-link.active{background:linear-gradient(110deg,#5626bd,#263f91);border-color:#a184ff;box-shadow:0 0 16px #683dff55}
+#study .level-link:disabled{opacity:.52;cursor:not-allowed}
+#study .level-symbol{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#8145ff,#2876e9);font-weight:900;color:white}
+#study .level-copy{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#study .level-copy b{font-size:12px}
+#study .level-copy small{font-size:10px;color:#bdc8e4;white-space:normal}
+#study .level-count{font-size:10px;color:#c8d4f2;white-space:nowrap}
+#study .current-course-head{display:none}
+@media(max-width:720px){
+ #study .program-head{padding-bottom:7px}
+ #study .level-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #study .level-link{grid-template-columns:27px minmax(0,1fr);padding:6px}
+ #study .level-symbol{width:26px;height:26px}
+ #study .level-count{display:none}
+ #study .current-course-head{display:flex;flex-direction:column;padding:8px 4px;color:#aeb9d8;font-size:10px}
+ #study .current-course-head b{font-size:13px;color:#fff}
+}
