@@ -93,6 +93,10 @@ html{scroll-padding-top:90px}body{background:radial-gradient(ellipse at 50% -12%
 .player{border-radius:22px;border:1px solid rgba(190,190,255,.2);box-shadow:0 26px 75px -40px rgba(90,81,222,.65),0 0 0 5px rgba(255,255,255,.018);background:#03040a}.player video{border-radius:20px}.plan{gap:9px;margin-top:15px}.plan div{border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border-color:rgba(190,190,255,.12);padding:12px 8px}.plan div b{color:#e6e4ff}.plan div.active{border-color:rgba(172,149,255,.42);background:rgba(139,92,246,.13)}
 .box{border-radius:20px;border-color:rgba(190,190,255,.13);background:linear-gradient(150deg,rgba(255,255,255,.045),rgba(255,255,255,.018));box-shadow:0 18px 55px -48px rgba(85,80,205,.8);padding:24px}.box h3{font-size:19px;letter-spacing:-.025em}.box p,.box li{color:#b0b8d0;line-height:1.75}.task{padding:0;overflow:hidden;background:linear-gradient(145deg,rgba(30,26,58,.64),rgba(13,16,34,.8));border-color:rgba(166,148,255,.27)}.task .th{padding:20px 23px;border-bottom:1px solid rgba(190,190,255,.12)}.task .th h3{font-size:19px}.task .th span{box-shadow:0 8px 25px rgba(120,100,255,.35)}.pass{padding:18px 22px}.ps{border-radius:16px!important;padding:17px!important;background:rgba(255,255,255,.025)!important;border-color:rgba(190,190,255,.12)!important}.ps.bad{background:rgba(244,93,129,.055)!important;border-color:rgba(244,120,150,.18)!important}.ps.good{background:rgba(52,211,153,.055)!important;border-color:rgba(52,211,153,.18)!important}.lb{letter-spacing:.12em!important;font-size:10px!important}.q{border-radius:12px;background:rgba(0,0,0,.28);border-color:rgba(190,190,255,.13);color:#dfe3fa}.chk{background:rgba(130,105,255,.055);border-top-color:rgba(190,190,255,.1)}.op{border-radius:12px;background:rgba(255,255,255,.025);border-color:rgba(190,190,255,.12);padding:11px 13px;transition:.2s}.op:hover{border-color:rgba(172,150,255,.38);background:rgba(255,255,255,.055)}.op.right{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.07)}.op.wrong{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.07)}
 .btn{border-radius:13px;min-height:46px;padding:12px 18px;background:linear-gradient(115deg,#9a7bff,#687cf7 58%,#45a9ee);box-shadow:0 10px 30px -12px rgba(112,102,255,.72),inset 0 1px 0 #ffffff55;transition:.22s}.btn:hover{transform:translateY(-2px);filter:saturate(1.15);box-shadow:0 16px 36px -12px rgba(112,102,255,.8)}.btn.g{background:rgba(255,255,255,.055);border:1px solid rgba(204,204,255,.2);box-shadow:none}.btn.g:hover{background:rgba(255,255,255,.1)}textarea{border-radius:15px!important;border-color:rgba(190,190,255,.18)!important;background:rgba(4,5,14,.55)!important;line-height:1.65!important}textarea:focus{outline:none;border-color:rgba(172,150,255,.6)!important;box-shadow:0 0 0 4px rgba(139,92,246,.12)}.out,.vx{border-radius:17px!important}.vx{background:linear-gradient(135deg,rgba(139,92,246,.10),rgba(59,130,246,.06))!important;border-color:rgba(172,150,255,.25)!important}.vx p{color:#d0d5eb}.vbar{background:rgba(255,255,255,.1)}.vbar i{background:linear-gradient(90deg,#a78bfa,#4cb7ff)}.src a{color:#b9a8ff}.next{display:flex;align-items:center;justify-content:space-between;gap:14px}.lockcov{background:rgba(5,6,16,.88);backdrop-filter:blur(10px);border-radius:15px}
+.video-fallback{min-height:180px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#dfe3fa;background:radial-gradient(ellipse at center,rgba(139,92,246,.16),rgba(3,4,10,.96) 70%)}
+.video-fallback span{max-width:520px;color:#aeb7d3;font-size:14px;line-height:1.6}
+.video-fallback[hidden]{display:none!important}
+.player video[hidden]{display:none!important}
 @media(max-width:980px){.ws{grid-template-columns:250px minmax(0,1fr);gap:16px}.side{padding:14px}.box{padding:19px}}
 @media(max-width:720px){.ws{display:flex;flex-direction:column;padding-top:17px;gap:15px}.side{position:relative;top:auto;width:100%;max-height:340px;order:2}.les{width:100%;order:1}.top .wrap{gap:10px}.crumbs{display:none}.les>h1{font-size:32px}.box{padding:17px;margin-top:13px}.task .th{padding:16px}.pass{padding:14px}.next{align-items:flex-start;flex-direction:column}.plan{grid-template-columns:repeat(3,1fr)!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -120,8 +124,17 @@ html{scroll-padding-top:90px}body{background:radial-gradient(ellipse at 50% -12%
   LV.modules.map(m => '<div class="mod"><b>Модуль '+m.id+'. '+esc(m.title)+'</b>'+m.lessons.map(l =>
    '<a href="#l'+l.n+'" class="'+(l.id===cur.id?'cur':'')+(LS[l.id]?'':' lock')+'"><span class="n">'+(LS[l.id]?l.n:'🔒')+'</span>'+esc(l.title)+'</a>').join('')+'</div>').join('');
  const L = cur, C = LS[L.id], AUD = C.audio || '';
- const st = JSON.parse(localStorage.getItem('lv1_'+L.id) || '{}'); st.g = st.g || {}; st.t = st.t || {};
- const save = () => localStorage.setItem('lv1_'+L.id, JSON.stringify(st));
+ const storageKey = 'lv1_'+L.id;
+ let st = {};
+ try { st = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch(e) { st = {}; }
+ st.g = st.g || {}; st.t = st.t || {};
+ const save = () => {
+  try { localStorage.setItem(storageKey, JSON.stringify(st)); }
+  catch(e) {
+   const note = $('pNote');
+   if (note) note.textContent = 'Браузер не разрешил сохранить прогресс. Не закрывайте эту вкладку, пока не скопируете работу.';
+  }
+ };
 
  /* ---------- голосовое объяснение: аудиофайл, запасной вариант голос браузера ---------- */
  let playing = null;
@@ -162,7 +175,7 @@ html{scroll-padding-top:90px}body{background:radial-gradient(ellipse at 50% -12%
  $('les').innerHTML =
   '<div class="meta"><span class="chip">Модуль '+L.mod.id+'. '+esc(L.mod.title)+'</span><span class="chip">Урок '+L.n+' из '+all.length+'</span><span class="chip">⏱ 60 минут</span><span class="chip v">Модель: '+esc(L.model)+'</span></div>'+
   '<h1>'+esc(L.title)+'</h1>'+
-  '<div class="player"><video controls preload="metadata" playsinline src="'+esc(C.video)+'"></video></div>'+
+  '<div class="player"><video controls preload="metadata" playsinline aria-label="Видео урока '+esc(L.title)+'" src="'+esc(C.video)+'"><p>Ваш браузер не поддерживает воспроизведение видео.</p></video><div class="video-fallback" hidden><b>Видео пока недоступно</b><span>Материал урока ниже доступен полностью: изучите тему, примеры и выполните практику.</span></div></div>'+
   '<div class="plan" id="plan">'+['Тема','Задача 1','Задача 2','Задача 3','Практика','Тест'].map((x,i)=>'<div data-p="'+i+'"><b>'+x+'</b>'+[5,10,10,10,20,5][i]+' мин</div>').join('')+'</div>'+
   '<section class="box glass"><h3>Тема урока</h3><p style="margin:0">'+esc(C.theme)+'</p><p class="hint" style="margin:10px 0 0">Артефакт урока: <b style="color:var(--ink)">'+esc(L.artifact)+'</b></p>'+
    '<p class="hint" style="margin:10px 0 0">Как проходит урок: после каждой задачи вопрос. Отвечаете, ИИ-наставник голосом объясняет, почему верно или неверно, и только после этого открывается следующий шаг. Включите звук.</p></section>'+
@@ -179,6 +192,18 @@ html{scroll-padding-top:90px}body{background:radial-gradient(ellipse at 50% -12%
    '<div class="lockcov"><b>🔒 Тест</b><span>Откроется после трёх задач</span></div></section>'+
   '<section class="box glass src"><div><h3 style="margin:0 0 4px">Источник</h3><a href="'+esc(C.source.url)+'" target="_blank" rel="noopener">'+esc(C.source.title)+' ↗</a><small>'+esc(C.source.note || '')+'</small></div></section>'+
   '<section class="box glass next"><span class="hint">Урок засчитан, когда сдан тест (3 из '+C.test.length+') и практика на 4 или 5.</span><a class="btn g" href="/school/">← Все курсы</a></section>';
+
+ /* ---------- устойчивое воспроизведение видео ---------- */
+ const lessonVideo = document.querySelector('.player video');
+ if (lessonVideo) {
+  const showVideoFallback = () => {
+   lessonVideo.hidden = true;
+   const fallback = document.querySelector('.video-fallback');
+   if (fallback) fallback.hidden = false;
+  };
+  lessonVideo.addEventListener('error', showVideoFallback, {once:true});
+  if (lessonVideo.readyState === 0 && lessonVideo.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) showVideoFallback();
+ }
 
  /* ---------- шаги и замки ---------- */
  function opened(){ let n = 0; while (n < steps && st.g['c'+n] !== undefined) n++; return n; } // сколько задач пройдено
