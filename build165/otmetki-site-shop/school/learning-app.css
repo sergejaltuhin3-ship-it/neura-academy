@@ -157,3 +157,8 @@ body:has(#study.on) .links a:hover,body:has(#study.on) .links a.mo{background:li
  #study .current-course-head{display:flex;flex-direction:column;padding:8px 4px;color:#aeb9d8;font-size:10px}
  #study .current-course-head b{font-size:13px;color:#fff}
 }
+
+#study .lesson-crumb{font-size:11px;color:#aebce0;margin:0 0 7px}
+#study .lesson-crumb span{color:#8e62ff;padding:0 6px}
+#study .lesson-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#study .lesson-duration{padding:5px 10px;border:1px solid #8e79df88;border-radius:9px;color:#e2d8ff;background:#33236a66;font-size:11px;white-space:nowrap}
