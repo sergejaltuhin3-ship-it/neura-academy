@@ -420,7 +420,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 
 <header class="top" id="top">
  <div class="w nav">
-  <span class="lg"><i>N</i><span>OTMETKI.APP<small>Neura Academy · Школа ИИ</small></span></span>
+  <span class="lg"><i>N</i><span>Neura Academy<small>Школа ИИ и цифровых технологий</small></span></span>
   <nav class="links" id="links" aria-label="Разделы">
    <a href="#cat">Курсы</a><a href="#how">Обучение</a><a href="#mentor">ИИ-наставник</a><a href="#grade" class="hx">Оценки</a><a href="/en/school/" class="hx">EN</a><a href="/" class="hx">Главный сайт</a><a href="#" class="mo" id="loginLink">Вход</a>
   </nav>
@@ -764,7 +764,7 @@ function renderStudy(){
  const tabnav = '<div class="tabnav">'+tabs.map((tb)=>'<button class="tabbtn'+(tb[0]===activePane?' on':'')+'" data-pane="'+tb[0]+'">'+tb[1]+'</button>').join('')+'</div>';
  const tabwrap = '<div class="tabwrap">'+tabs.map((tb)=>'<section class="tabpane'+(tb[0]===activePane?' show':'')+'" data-pane="'+tb[0]+'">'+panes[tb[0]]+'</section>').join('')+'</div>';
  const mentor = '<div class="box ask mentor"><div class="mentor-h"><div class="mentor-av">🧑‍🏫</div><div><h3>Наставник Артём</h3><p class="hint" style="margin:2px 0 0">Застряли или что-то непонятно в уроке? Спросите своими словами — помогу разобраться.</p></div></div><textarea id="askIn" style="min-height:80px" placeholder="Например: не понимаю, чем промпт отличается от обычного вопроса"></textarea><div class="row"><button class="btn g" id="askBtn">Спросить наставника</button></div><div class="out" id="askOut" hidden></div></div>';
- const header = '<div class="les"><div class="m hint">Урок '+(i+1)+' из '+c.lessons.length+' · около '+les.min+' минут с заданием</div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
+ const header = '<div class="les"><div class="lesson-crumb">Школа <span>›</span> '+esc(c.title)+' <span>›</span> Урок '+(i+1)+'</div><div class="lesson-heading-row"><div class="m hint">Урок '+(i+1)+' из '+c.lessons.length+' · около '+les.min+' минут</div><span class="lesson-duration">◷ '+les.min+' минут</span></div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
  const flow = les.lessonFlow ? '<div class="box"><b>План занятия · 60 минут</b><p class="hint">Вводная часть 2 мин · теория 10 мин · три задачи 24 мин · проект 16 мин · тест 8 мин. Время ориентировочное: переход дальше зависит от результата, а не от таймера.</p></div>' : '';
  const videoBlock = les.video ? '<div class="player"><video controls preload="metadata" playsinline src="'+esc(les.video)+'"></video></div>' : '<div class="player"><div class="soon"><b>Видео урока скоро</b><p class="hint" style="margin:4px 0 0;max-width:420px">Видеоразбор этого урока готовится. Пока всё самое важное есть во вкладке «Теория» — её достаточно, чтобы пройти урок.</p></div></div>';
  const outline = '<div class="lesson-outline glass"><h3>В этом уроке</h3><ol><li class="active">Введение · видео</li><li>Теория: основные понятия</li><li>Как это работает</li><li>Примеры из жизни</li>'+(les.practice?'<li>Практика: первые запросы</li>':'')+'<li>Практические задания</li><li>Тест и результат</li></ol></div>';
