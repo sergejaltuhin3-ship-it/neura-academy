@@ -766,7 +766,8 @@ function renderStudy(){
  if (!tabs.some(tb=>tb[0]===activePane)) activePane = 'theory';
  const tabnav = '<div class="tabnav">'+tabs.map((tb)=>'<button class="tabbtn'+(tb[0]===activePane?' on':'')+'" data-pane="'+tb[0]+'">'+tb[1]+'</button>').join('')+'</div>';
  const tabwrap = '<div class="tabwrap">'+tabs.map((tb)=>'<section class="tabpane'+(tb[0]===activePane?' show':'')+'" data-pane="'+tb[0]+'">'+panes[tb[0]]+'</section>').join('')+'</div>';
- const mentor = '<div class="box ask mentor"><div class="mentor-h"><div class="mentor-av">🧑‍🏫</div><div><h3>Наставник Артём</h3><p class="hint" style="margin:2px 0 0">Застряли или что-то непонятно в уроке? Спросите своими словами — помогу разобраться.</p></div></div><textarea id="askIn" style="min-height:80px" placeholder="Например: не понимаю, чем промпт отличается от обычного вопроса"></textarea><div class="row"><button class="btn g" id="askBtn">Спросить наставника</button></div><div class="out" id="askOut" hidden></div></div>';
+ const mentor = '<div class="box ask mentor"><div class="mentor-h"><div class="mentor-av">🧑‍🏫</div><div><h3>Наставник Артём</h3><p class="hint" style="margin:2px 0 0">Застряли или что-то непонятно в уроке? Спросите своими словами — помогу разобраться.</p></div></div><div class="mentor-quick-title">Быстрые запросы</div><div class="mentor-quick-actions"><button type="button" class="mentor-quick" data-mentor-mode="simple">Объясни проще</button><button type="button" class="mentor-quick" data-mentor-mode="examples">Приведи примеры</button><button type="button" class="mentor-quick" data-mentor-mode="task">Помоги с заданием</button><button type="button" class="mentor-quick" data-mentor-mode="check">Проверь ответ</button></div><textarea id="askIn" style="min-height:80px" placeholder="Например: не понимаю, чем промпт отличается от обычного вопроса"></textarea><div class="row"><button class="btn g" id="askBtn">Спросить наставника</button></div><div class="out" id="askOut" hidden></div></div>';
+ const mentorTools = '<section class="box mentor-tools"><div class="mentor-tools-head"><span class="tools-mark">✦</span><div><h3>Инструменты урока</h3><p class="hint">Откройте сервис, чтобы продолжить практику</p></div></div><a class="mentor-tool" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="tool-logo chatgpt">✳</span><span><b>ChatGPT</b><small>Идеи, объяснения и черновики</small></span><span class="tool-arrow">↗</span></a><a class="mentor-tool" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="tool-logo claude">✳</span><span><b>Claude</b><small>Анализ и работа с большими текстами</small></span><span class="tool-arrow">↗</span></a><a class="mentor-tool" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer"><span class="tool-logo perplexity">◈</span><span><b>Perplexity</b><small>Поиск информации с источниками</small></span><span class="tool-arrow">↗</span></a><p class="tools-footnote">Это внешние сервисы. Доступность и условия зависят от их правил.</p></section>';
  const header = '<div class="les"><div class="lesson-crumb">Школа <span>›</span> '+esc(c.title)+' <span>›</span> Урок '+(i+1)+'</div><div class="lesson-heading-row"><div class="m hint">Урок '+(i+1)+' из '+c.lessons.length+' · около '+les.min+' минут</div><span class="lesson-duration">◷ '+les.min+' минут</span></div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
  const flow = les.lessonFlow ? '<div class="box"><b>План занятия · 60 минут</b><p class="hint">Вводная часть 2 мин · теория 10 мин · три задачи 24 мин · проект 16 мин · тест 8 мин. Время ориентировочное: переход дальше зависит от результата, а не от таймера.</p></div>' : '';
  const videoBlock = les.video ? '<div class="player"><video controls preload="metadata" playsinline src="'+esc(les.video)+'"></video></div>' : '<div class="player"><div class="soon"><b>Видео урока скоро</b><p class="hint" style="margin:4px 0 0;max-width:420px">Видеоразбор этого урока готовится. Пока всё самое важное есть во вкладке «Теория» — её достаточно, чтобы пройти урок.</p></div></div>';
@@ -776,7 +777,7 @@ function renderStudy(){
  const lessonMain = '<main class="lesson-main">'+header+mediaRow+goals+flow+tabnav+tabwrap+'</main>';
  const lessonPercent = Math.round(((st.audioDone?1:0)+(st.quiz>=2?1:0)+(st.grade>=4?1:0)+(st.passed?1:0))/4*100);
  const progressCard = '<section class="lesson-progress glass"><div class="progress-head"><b>Прогресс урока</b><strong>'+lessonPercent+'%</strong></div><div class="progress-track"><i style="width:'+lessonPercent+'%"></i></div><ul><li class="'+(st.audioDone?'done':'')+'">Объяснение прослушано</li><li class="'+(st.quiz>=2?'done':'')+'">Тест пройден</li><li class="'+(st.grade>=4?'done':'')+'">Задание оценено</li><li class="'+(st.passed?'done':'')+'">Урок завершён</li></ul></section>';
- const mentorCol = '<aside class="lesson-right">'+progressCard+mentor+'</aside>';
+ const mentorCol = '<aside class="lesson-right">'+progressCard+mentor+mentorTools+'</aside>';
  $('study').innerHTML = '<div class="ws lesson-layout">'+side+lessonMain+mentorCol+'</div>';
  $('study').classList.add('on');
  bindStudy();
@@ -900,6 +901,18 @@ function bindStudy(){
   if (!was && st.quiz >= 2){ $('taskBox').innerHTML = taskHTML(c, les, st, true); bindTask(); showPane('task'); }
  };
  $('askBtn').onclick = askMentor;
+ $('study').querySelectorAll('[data-mentor-mode]').forEach(b => b.onclick = () => {
+  const prompts = {
+   simple: 'Объясни тему этого урока простыми словами, как новичку. Разбей объяснение на короткие шаги, расшифруй термины и приведи одну понятную аналогию.',
+   examples: 'Приведи 3 конкретных примера применения темы этого урока: простой бытовой, рабочий и более продвинутый. Для каждого объясни, как повторить результат.',
+   task: 'Помоги выполнить практическое задание этого урока пошагово. Сначала объясни, что требуется получить, затем предложи план и пример структуры ответа. Не выполняй работу вместо меня — веди меня по шагам.',
+   check: 'Я хочу проверить свой ответ по заданию этого урока. Сначала попроси меня вставить ответ, затем оцени его по критериям задания: что верно, чего не хватает и как улучшить. Не выдумывай критерии.'
+  };
+  const mode = b.dataset.mentorMode, taskBrief = les.task && les.task.brief ? les.task.brief : 'ориентируйся на цель и материалы урока';
+  $('askIn').value = 'Курс: «'+cur.title+'». Урок: «'+les.title+'». Цель: '+les.goal+'. Задание: '+taskBrief+'.\n\n'+prompts[mode];
+  $('askIn').focus();
+  $('askOut').hidden = true;
+ });
  bindPrac();
  bindTask();
 }
