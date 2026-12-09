@@ -1161,7 +1161,7 @@ renderCat(); route();
   try { const r = await fetch(API + '/school/me', {headers: hdr()}); if (r.ok) ME = await r.json(); } catch(e) {}
   if (sid && !ME.logged_in){ sid = ''; try { localStorage.removeItem('na2_tg'); } catch(e) {} }
   await loadContent();
-  const b = $('loginBtn'); if (b) b.textContent = ME.logged_in ? (ME.name ? esc(ME.name).slice(0, 18) : 'Мои курсы') : 'Вход';
+  const b = $('loginBtn'); if (b) { const label=b.querySelector('.profile-label'), avatar=b.querySelector('.profile-avatar'); if(label) label.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; else b.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; if(avatar) avatar.textContent=ME.logged_in && ME.name ? ME.name.trim().charAt(0).toUpperCase() : 'У'; }
   if (window.NA_rerender) NA_rerender();
  }
  window.NA_reload = refresh;
