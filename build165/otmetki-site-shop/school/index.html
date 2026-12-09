@@ -733,46 +733,12 @@ function rerender(){ renderCat(); if (cur) renderStudy(); }
 /* ---------- урок ---------- */
 function renderStudy(){
  const c = cur, i = curL, les = c.lessons[i], st = L(c.id, les.id), [d,t] = courseProg(c);
- const side = '<aside class="side"><button class="btn g s" id="toCat">← все курсы</button><h3>'+esc(c.title)+'</h3><div class="m">'+esc(c.forWhom)+'</div>'+
+ const levelNav = DATA.filter(x => x.level >= 1 && x.level <= 6).sort((a,b)=>a.level-b.level).map((x,k)=>{ const [done,total]=courseProg(x); const can=unlocked(x,0); return '<button type="button" class="level-link '+(x.id===c.id?'active':'')+'" data-course-go="'+esc(x.id)+'" '+(can?'':'disabled')+'><span class="level-symbol">'+(k+1)+'</span><span class="level-copy"><b>Уровень '+(k+1)+'</b><small>'+esc(x.title.replace(/^Уровень \\d+\\.\\s*/i,''))+'</small></span><span class="level-count">'+done+'/'+total+'</span></button>'; }).join('');
+ const side = '<aside class="side"><div class="program-head"><b>Программа обучения</b><span>6 уровней · 165 уроков</span></div><div class="level-list">'+levelNav+'</div><div class="current-course-head"><span>Текущий уровень</span><b>'+esc(c.title)+'</b></div><button class="btn g s" id="toCat">← все курсы</button><h3>'+esc(c.title)+'</h3><div class="m">'+esc(c.forWhom)+'</div>'+
   '<div class="bar"><i style="width:'+Math.round(d/t*100)+'%"></i></div><div class="m">Сдано '+d+' из '+t+(d===t?' · курс пройден':'')+'</div><ol>'+
   c.lessons.map((l,k) => { const s = L(c.id, l.id), un = unlocked(c,k); const mod=(c.modules||[]).find(m=>m.lessonIds.includes(l.id)); const prev=k?c.lessons[k-1]:null; const showMod=mod && (!prev || prev.moduleId!==l.moduleId);
    return (showMod?'<li class="modlabel">'+esc(mod.title)+'</li>':'')+'<li><button data-go="'+l.id+'" class="'+(k===i?'cur':'')+'" '+(un?'':'disabled')+'><span class="n '+(s.passed?'ok':'')+'">'+(s.passed?'✓':(un?k+1:'🔒'))+'</span><span>'+esc(l.title)+'</span>'+(s.grade?'<span class="g5">'+s.grade+'</span>':'<span class="m">'+l.min+'′</span>')+'</button></li>'; }).join('')+
   '</ol>'+(window.NA_buyHTML ? NA_buyHTML(c) : '')+'<p class="m">Итог курса: '+esc(c.result)+'</p></aside>';
- const qOk = st.quiz >= 2 || S.author;
- const nx = c.lessons[i+1];
- const theoryPane =
-  (les.slides && les.slides.length ? '<div class="box"><h3>Краткий сценарий вводного видео</h3>'+les.slides.map(sl=>'<div style="margin:10px 0"><b>'+esc(sl.h)+'</b><ul>'+sl.p.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul></div>').join('')+'</div>' : '')+
-  '<div class="box"><h3>Конспект</h3>'+les.theory.map(p => p.startsWith('<pre') ? p : '<p>'+p+'</p>').join('')+
-   '<h3 style="margin-top:16px">Пошагово</h3><ol>'+les.steps.map(s => '<li>'+esc(s)+'</li>').join('')+'</ol>'+
-   '<h3 style="margin-top:16px">Было → стало</h3><div class="ex"><div class="b"><b>Слабо</b>'+esc(les.example.bad)+'</div><div class="gd"><b>Сильно</b>'+esc(les.example.good)+'</div></div><p class="hint" style="margin-top:8px">'+esc(les.example.why)+'</p>'+
-   '<h3 style="margin-top:16px">Частые ошибки</h3><ul>'+les.mistakes.map(s => '<li>'+esc(s)+'</li>').join('')+'</ul>'+
-   (les.exercises && les.exercises.length ? '<h3 style="margin-top:16px">Три практические задачи</h3>'+les.exercises.map(ex=>'<div class="ex" style="margin:10px 0"><b>'+esc(ex.title)+'</b><p><b>Плохой подход:</b> '+esc(ex.bad)+'</p><p>'+esc(ex.whyBad)+'</p><p><b>Правильный подход:</b> '+esc(ex.good)+'</p><p>'+esc(ex.whyGood)+'</p></div>').join('') : '')+
-   (les.source ? '<h3 style="margin-top:16px">Источник и документация</h3><p><a href="'+esc(les.source.url)+'" target="_blank" rel="noopener">'+esc(les.source.title)+' ↗</a></p><p class="hint">'+esc(les.source.note||'Проверьте актуальность документации перед выполнением.')+'</p>' : '')+
-   (les.legalFrame ? '<h3 style="margin-top:16px">'+esc(les.legalFrame.heading)+'</h3><p><b>Юрисдикция:</b> '+esc(les.legalFrame.jurisdiction)+'</p><p>'+esc(les.legalFrame.text)+'</p><p class="hint">'+esc(les.legalFrame.reviewStatus||'')+'</p>' : '')+'</div>'+
-  (les.transition ? '<div class="box"><b>Что дальше</b><p class="hint">'+esc(les.transition)+'</p></div>' : '');
- const quizPane = '<div class="box"><h3>Тест: проверьте себя</h3><div id="quiz">'+les.quiz.map((q,k) => '<div class="q" data-k="'+k+'"><p>'+(k+1)+'. '+esc(q.q)+'</p>'+q.a.map((a,j) => '<label><input type="radio" name="q'+k+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'<div class="why" hidden></div></div>').join('')+
-   '</div><div class="row"><button class="btn" id="qBtn">Проверить ответы</button><span class="hint" id="qNote">'+(qOk?'Тест сдан, задание открыто. Перейдите на вкладку «Задание».':'Нужно 2 правильных ответа из 3.')+'</span></div></div>';
- const practicePane = les.practice ? '<div class="box prac" id="pracBox">'+pracHTML(c, les, st)+'</div>' : '';
- const taskPane = '<div class="box task" id="taskBox">'+taskHTML(c, les, st, qOk)+'</div>';
- const resultPane = '<div class="box"><h3>Итоги урока</h3><div class="bar"><i style="width:'+Math.round(d/t*100)+'%"></i></div><p class="m">Сдано '+d+' из '+t+' в курсе «'+esc(c.title)+'»</p>'+
-  (st.passed ? '<p class="note ok">Урок сдан на '+st.grade+'. '+(nx ? 'Открыт следующий урок.' : 'Это был последний урок курса — поздравляем!')+'</p>'+(nx ? '<button class="btn" data-go="'+nx.id+'">Следующий урок →</button>' : '') : '<p class="hint">Чтобы сдать урок: пройдите «Тест» и сдайте «Задание». Оценка 4 или 5 открывает следующий урок.</p>')+
-  '<p class="hint" style="margin-top:12px">Итог всего курса: '+esc(c.result)+'</p></div>';
- const tabs = [['theory','Теория'], (les.practice?['practice','Практика']:null), ['task','Задание'], ['quiz','Тест'], ['result','Итоги']].filter(Boolean);
- const panes = {theory:theoryPane, practice:practicePane, task:taskPane, quiz:quizPane, result:resultPane};
- if (!tabs.some(tb=>tb[0]===activePane)) activePane = 'theory';
- const tabnav = '<div class="tabnav">'+tabs.map((tb)=>'<button class="tabbtn'+(tb[0]===activePane?' on':'')+'" data-pane="'+tb[0]+'">'+tb[1]+'</button>').join('')+'</div>';
- const tabwrap = '<div class="tabwrap">'+tabs.map((tb)=>'<section class="tabpane'+(tb[0]===activePane?' show':'')+'" data-pane="'+tb[0]+'">'+panes[tb[0]]+'</section>').join('')+'</div>';
- const mentor = '<div class="box ask mentor"><div class="mentor-h"><div class="mentor-av">🧑‍🏫</div><div><h3>Наставник Артём</h3><p class="hint" style="margin:2px 0 0">Застряли или что-то непонятно в уроке? Спросите своими словами — помогу разобраться.</p></div></div><textarea id="askIn" style="min-height:80px" placeholder="Например: не понимаю, чем промпт отличается от обычного вопроса"></textarea><div class="row"><button class="btn g" id="askBtn">Спросить наставника</button></div><div class="out" id="askOut" hidden></div></div>';
- const header = '<div class="les"><div class="m hint">Урок '+(i+1)+' из '+c.lessons.length+' · около '+les.min+' минут с заданием</div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
- const flow = les.lessonFlow ? '<div class="box"><b>План занятия · 60 минут</b><p class="hint">Вводная часть 2 мин · теория 10 мин · три задачи 24 мин · проект 16 мин · тест 8 мин. Время ориентировочное: переход дальше зависит от результата, а не от таймера.</p></div>' : '';
- const videoBlock = les.video ? '<div class="player"><video controls preload="metadata" playsinline src="'+esc(les.video)+'"></video></div>' : '<div class="player"><div class="soon"><b>Видео урока скоро</b><p class="hint" style="margin:4px 0 0;max-width:420px">Видеоразбор этого урока готовится. Пока всё самое важное есть во вкладке «Теория» — её достаточно, чтобы пройти урок.</p></div></div>';
- const outline = '<div class="lesson-outline glass"><h3>В этом уроке</h3><ol><li class="active">Введение · видео</li><li>Теория: основные понятия</li><li>Как это работает</li><li>Примеры из жизни</li>'+(les.practice?'<li>Практика: первые запросы</li>':'')+'<li>Практические задания</li><li>Тест и результат</li></ol></div>';
- const mediaRow = '<div class="lesson-media-row">'+videoBlock+outline+'</div>';
- const goals = '<div class="lesson-goals"><article class="glass"><span class="na-icon">◎</span><div><b>Цель урока</b><p>'+esc(les.goal)+'</p></div></article><article class="glass"><span class="na-icon gold">🏆</span><div><b>Результат</b><p>Вы закрепите знания на практике и получите обратную связь от ИИ-наставника.</p></div></article></div>';
- const lessonMain = '<main class="lesson-main">'+header+mediaRow+goals+tabnav+tabwrap+'</main>';
- const lessonPercent = Math.round(((st.quiz>=2?1:0)+(st.grade>=4?1:0)+(st.passed?1:0)+(st.audioDone?1:0))/4*100);
- const progressCard = '<section class="lesson-progress glass"><div class="progress-head"><b>Прогресс урока</b><strong>'+lessonPercent+'%</strong></div><div class="progress-track"><i style="width:'+lessonPercent+'%"></i></div><ul><li class="'+(st.audioDone?'done':'')+'">Видео / объяснение прослушано</li><li class="'+(st.quiz>=2?'done':'')+'">Тест пройден</li><li class="'+(st.grade>=4?'done':'')+'">Задание оценено</li><li class="'+(st.passed?'done':'')+'">Урок завершён</li></ul></section>';
- const mentorCol = '<aside class="lesson-right">'+progressCard+mentor+'</aside>';
  $('study').innerHTML = '<div class="ws lesson-layout">'+side+lessonMain+mentorCol+'</div>';
  $('study').classList.add('on');
  bindStudy();
@@ -878,6 +844,7 @@ function bindStudy(){
  const showPane = (p) => { activePane = p; $('study').querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('on', x.dataset.pane===p)); $('study').querySelectorAll('.tabpane').forEach(s=>s.classList.toggle('show', s.dataset.pane===p)); const bar=$('study').querySelector('.tabnav'); if(bar) bar.scrollIntoView({behavior:'smooth',block:'start'}); };
  $('study').querySelectorAll('.tabbtn').forEach(b => b.onclick = () => showPane(b.dataset.pane));
  $('study').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = c.id + '-' + b.dataset.go; });
+ $('study').querySelectorAll('[data-course-go]').forEach(b => b.onclick = () => { const target=DATA.find(x=>x.id===b.dataset.courseGo); if(target && target.lessons && target.lessons[0]) location.hash=target.id+'-'+target.lessons[0].id; });
  $('study').querySelectorAll('[data-next-hash]').forEach(b => b.onclick = () => { location.hash = b.dataset.nextHash; });
  $('toCat').onclick = () => { history.replaceState(null, '', location.pathname + location.search); cur = null; $('study').classList.remove('on'); renderCat(); $('cat').scrollIntoView({behavior:'smooth'}); };
  if ($('toCat2')) $('toCat2').onclick = $('toCat').onclick;
