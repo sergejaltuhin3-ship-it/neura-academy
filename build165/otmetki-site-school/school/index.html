@@ -712,6 +712,7 @@ try { const raw = localStorage.getItem('na2_state'); if (raw) S = Object.assign(
 function L(cid, lid){ S.c[cid] = S.c[cid] || {}; return S.c[cid][lid] = S.c[cid][lid] || {quiz:0, grade:0, passed:false, audioDone:false, att:[]}; }
 function save(){
  try { localStorage.setItem('na2_state', JSON.stringify(S)); } catch(e) {}
+ showSchoolSaveStatus();
  if (dbDoc){ clearTimeout(saveT); saveT = setTimeout(() => dbDoc.set({state: JSON.stringify(S), at: Date.now()}).catch(()=>{}), 600); }
 }
 /* Visual-only save feedback. Keep the original save() implementation untouched. */
@@ -728,8 +729,6 @@ function showSchoolSaveStatus(){
   setTimeout(() => { if (!status.classList.contains('is-visible')) status.hidden = true; }, 200);
  }, 1800);
 }
-const saveWithVisualFeedback = save;
-save = function(){ saveWithVisualFeedback(); showSchoolSaveStatus(); };
 
 (async () => {
  try {
