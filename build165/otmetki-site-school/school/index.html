@@ -681,7 +681,6 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <div class="col">
    <button class="btn" id="dlgGo" type="button">Продолжить обучение</button>
    <a class="btn" id="tgLogin" href="https://t.me/otmetki_app_bot?start=school" target="_blank" rel="noopener">Войти через Telegram ↗</a><p class="hint" id="tgState" hidden></p><button class="btn g" id="tgOut" type="button" hidden>Выйти</button>
-   <a class="btn g" href="https://max.ru/id561105140979_bot?start=school" target="_blank" rel="noopener">Бот в MAX ↗</a>
   </div>
  </div>
 </dialog>
@@ -1338,12 +1337,28 @@ renderCat(); renderHome(); route();
    try { const r = await fetch(API + '/school/content?c=' + c.id, {headers: hdr()}); if (r.ok){ const j = await r.json(); if (Array.isArray(j.lessons) && j.lessons.length) c.lessons = j.lessons; } } catch(e) {}
   }
  }
- async function refresh(){
-  try { const r = await fetch(API + '/school/me', {headers: hdr()}); if (r.ok) ME = await r.json(); } catch(e) {}
-  if (sid && !ME.logged_in){ sid = ''; try { localStorage.removeItem('na2_tg'); } catch(e) {} }
+ function syncProfileIdentity(){
+  const q=x=>document.querySelector(x), av=q('.profile-big-avatar'), h=q('.profile-identity-copy h2'), p=q('.profile-identity-copy p'), bt=$('profileLoginBtn'), nm=(ME.name||'').trim();
+  if (ME.logged_in){
+   if (av) av.textContent = nm ? nm.charAt(0).toUpperCase() : '✓';
+   if (h) h.textContent = nm || 'Аккаунт Telegram';
+   if (p) p.textContent = 'Вы вошли через Telegram. Купленные курсы открыты на вашем аккаунте, прогресс по урокам хранится в этом браузере.';
+   if (bt) bt.textContent = 'Аккаунт Telegram ↗';
+  } else {
+   if (av) av.textContent = 'У';
+   if (h) h.textContent = 'Мой учебный профиль';
+   if (p) p.textContent = 'Локальный профиль · прогресс хранится в этом браузере.';
+   if (bt) bt.textContent = 'Аккаунт и вход ↗';
+  }
+ }
+ async function refresh(keep){
+  let got = false;
+  try { const r = await fetch(API + '/school/me', {headers: hdr()}); if (r.ok){ ME = await r.json(); got = true; } } catch(e) {}
+  if (got && !keep && sid && !ME.logged_in){ sid = ''; try { localStorage.removeItem('na2_tg'); } catch(e) {} }
   await loadContent();
   const b = $('loginBtn'); if (b) { const label=b.querySelector('.profile-label'), avatar=b.querySelector('.profile-avatar'); if(label) label.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; else b.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; if(avatar) avatar.textContent=ME.logged_in && ME.name ? ME.name.trim().charAt(0).toUpperCase() : 'У'; }
-  if (window.NA_rerender) NA_rerender();
+  syncProfileIdentity();
+ if (window.NA_rerender) NA_rerender();
  }
  window.NA_reload = refresh;
  // вход: сайт → Telegram (подтвердить кнопкой) → сайт обновляется сам
@@ -1353,16 +1368,30 @@ renderCat(); renderHome(); route();
   const a = $('tgLogin'); if (a) a.href = tokUrl; return true;
  }
  function state(t){ const s = $('tgState'); if (s){ s.hidden = !t; s.textContent = t || ''; } }
- function startPoll(){
-  clearInterval(poll); let n = 0; state('Подтвердите вход в Telegram, потом вернитесь сюда.');
-  poll = setInterval(async () => {
-   if (++n > 300){ clearInterval(poll); state('Время вышло. Нажмите «Войти через Telegram» ещё раз.'); newToken(); return; }
-   try { const r = await fetch(API + '/school/login/check?token=' + tok); const j = await r.json();
-    if (j.ok){ clearInterval(poll); sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {} state('Готово, вы вошли.'); await refresh(); setTimeout(() => { const d = $('loginDlg'); if (d && d.open) d.close(); }, 900); }
-    else if (j.expired){ clearInterval(poll); state('Ссылка устарела. Нажмите «Войти через Telegram» ещё раз.'); newToken(); }
-   } catch(e) {}
-  }, 2000);
+ function pendClear(){ try { localStorage.removeItem('na2_tgpend'); } catch(e) {} }
+ function startPoll(ts0){
+  clearInterval(poll); let n = 0, busy = false; state('Подтвердите вход в Telegram, потом вернитесь сюда.');
+  try { localStorage.setItem('na2_tgpend', JSON.stringify({t: tok, u: tokUrl, ts: ts0 || Date.now()})); } catch(e) {}
+  const tick = async () => {
+   if (busy) return; busy = true;
+   try {
+    if (++n > 300){ clearInterval(poll); poll = null; pendClear(); state('Время вышло. Нажмите «Войти через Telegram» ещё раз.'); newToken(); return; }
+    const r = await fetch(API + '/school/login/check?token=' + tok); const j = await r.json();
+    if (j.ok){
+     clearInterval(poll); poll = null; pendClear(); sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {}
+     state('Готово, вы вошли.');
+     for (let i = 0; i < 4; i++){ await refresh(true); if (ME.logged_in) break; await new Promise(res => setTimeout(res, 1500)); }
+     if (!ME.logged_in) await refresh();
+     setTimeout(() => { const d = $('loginDlg'); if (d && d.open) d.close(); }, 900);
+    }
+    else if (j.expired){ clearInterval(poll); poll = null; pendClear(); state('Ссылка устарела. Нажмите «Войти через Telegram» ещё раз.'); newToken(); }
+   } catch(e) {} finally { busy = false; }
+  };
+  window.NA_pollNow = tick;
+  poll = setInterval(tick, 2000);
  }
+ document.addEventListener('visibilitychange', () => { if (!document.hidden && poll && window.NA_pollNow) window.NA_pollNow(); });
+ window.addEventListener('focus', () => { if (poll && window.NA_pollNow) window.NA_pollNow(); });
  window.NA_login = () => { const b = $('loginBtn'); if (b) b.click(); };
  const lb = $('loginBtn');
  if (lb) lb.addEventListener('click', () => {
@@ -1372,12 +1401,13 @@ renderCat(); renderHome(); route();
    if (a) a.hidden = true; if (out) out.hidden = false;
    const mine = DATA.filter(c => isPaid(c) && owns(c)).map(c => '«' + c.title + '»');
    $('dlgText').textContent = 'Вы вошли через Telegram' + (ME.name ? ' как ' + ME.name : '') + '. ' + (mine.length ? 'Открытые курсы: ' + mine.join(', ') + '.' : 'Купленных курсов пока нет: первый урок каждого курса бесплатный.');
-  } else { if (a) a.hidden = false; if (out) out.hidden = true; newToken(); }
+  } else { if (a) a.hidden = false; if (out) out.hidden = true; if (!poll) newToken(); }
  });
  const a = $('tgLogin');
  if (a) a.addEventListener('click', e => { if (!tok){ e.preventDefault(); newToken().then(ok => { if (ok) location.href = tokUrl; }); } startPoll(); });
  const out = $('tgOut');
  if (out) out.addEventListener('click', async () => { try { await fetch(API + '/school/logout', {method:'POST', headers: hdr()}); } catch(e) {} sid = ''; try { localStorage.removeItem('na2_tg'); } catch(e) {} ME.logged_in = false; ME.owned = []; location.reload(); });
+ try { const pp = JSON.parse(localStorage.getItem('na2_tgpend') || 'null'); if (pp && !sid && Date.now() - pp.ts < 600000){ tok = pp.t; tokUrl = pp.u; startPoll(pp.ts); } else if (pp) pendClear(); } catch(e) {}
  refresh();
 })();
 </script>
