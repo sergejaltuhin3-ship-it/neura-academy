@@ -422,7 +422,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
  <div class="w nav">
   <span class="lg"><i>N</i><span>Neura Academy<small>Школа ИИ и цифровых технологий</small></span></span>
   <nav class="links" id="links" aria-label="Основная навигация">
-   <a href="#top" class="nav-active">Главная</a><a href="#how">Обучение</a><a href="#cat">Проекты</a><a href="#mentor">ИИ-наставник</a><a href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener">Сообщество</a>
+   <a href="#homeDashboard" class="nav-active">Главная</a><a href="#how">Обучение</a><a href="#cat">Каталог</a><a href="#mentor">ИИ-наставник</a><a href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener">Сообщество</a>
   </nav>
   <div class="acts">
    <label class="nav-search" aria-label="Поиск по урокам"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input id="academySearch" type="search" placeholder="Поиск уроков..." autocomplete="off"></label>
@@ -435,6 +435,48 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 </header>
 
 <main>
+<section id="homeDashboard" class="home-dashboard">
+ <div class="home-wrap">
+  <div class="home-welcome">
+   <div>
+    <div class="home-eyebrow"><span class="home-live-dot"></span> NEURA ACADEMY · ЛИЧНЫЙ КАБИНЕТ</div>
+    <h1 id="homeGreeting">Добро пожаловать в <span>Neura Academy</span></h1>
+    <p>Ваш путь в мире искусственного интеллекта начинается здесь. Продолжайте обучение в своём темпе.</p>
+   </div>
+   <div class="home-date" id="homeDate"></div>
+  </div>
+  <div class="home-main-grid">
+   <article class="home-continue">
+    <div class="home-card-top"><span class="home-kicker">ВАШ СЛЕДУЮЩИЙ ШАГ</span><span class="home-open-pill">● Обучение доступно</span></div>
+    <div class="home-continue-body">
+     <div class="home-continue-copy">
+      <div class="home-course-label" id="homeCourseLabel">УРОВЕНЬ 1</div>
+      <h2 id="homeContinueTitle">Основы работы с ИИ</h2>
+      <p id="homeContinueLesson">Урок 1 · Начните с первого занятия</p>
+      <div class="home-continue-meta"><span id="homeContinueProgress">0 из 25 уроков сдано</span><span id="homeContinuePercent">0%</span></div>
+      <div class="home-progress-track"><i id="homeContinueBar"></i></div>
+      <button class="home-primary" id="homeContinueBtn" type="button">Начать обучение <span>→</span></button>
+     </div>
+     <div class="home-continue-art" aria-hidden="true"><div class="home-orbit home-orbit-a"></div><div class="home-orbit home-orbit-b"></div><div class="home-ai-core"><span>✦</span></div><i class="home-float home-float-one">✧</i><i class="home-float home-float-two">⌘</i></div>
+    </div>
+   </article>
+   <article class="home-progress-card">
+    <div class="home-card-top"><span class="home-kicker">ОБЩИЙ ПРОГРЕСС</span><span class="home-mini-icon">↗</span></div>
+    <div class="home-progress-ring" id="homeOverallRing" style="--home-pct:0%"><div><b id="homeOverallPercent">0%</b><small>пройдено</small></div></div>
+    <div class="home-progress-numbers"><div><b id="homeDoneCount">0</b><span>уроков сдано</span></div><div><b id="homeLeftCount">165</b><span>осталось</span></div></div>
+    <div class="home-level-mini" id="homeLevelMini"></div>
+   </article>
+  </div>
+  <div class="home-section-head"><div><span class="home-kicker">БЫСТРЫЙ ДОСТУП</span><h2>Куда хотите перейти?</h2></div><span class="home-muted">Всё необходимое — рядом</span></div>
+  <div class="home-quick-grid">
+   <button type="button" class="home-quick" data-home-action="catalog"><span class="home-quick-icon violet">▦</span><span><b>Каталог курсов</b><small>Все уровни и направления</small></span><i>→</i></button>
+   <button type="button" class="home-quick" data-home-action="mentor"><span class="home-quick-icon blue">✦</span><span><b>ИИ-наставник</b><small>Разборы и помощь в обучении</small></span><i>→</i></button>
+   <button type="button" class="home-quick" data-home-action="profile"><span class="home-quick-icon green">◎</span><span><b>Мой профиль</b><small>Вход и информация об аккаунте</small></span><i>→</i></button>
+   <a class="home-quick" href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener"><span class="home-quick-icon amber">◉</span><span><b>Сообщество</b><small>Общение и поддержка</small></span><i>↗</i></a>
+  </div>
+  <div class="home-footer-note"><span>✦</span> 6 уровней · 165 практических уроков · обучение с проверкой ИИ-наставника</div>
+ </div>
+</section>
 <div class="w">
  <div class="hero">
   <div>
@@ -690,6 +732,50 @@ function planCard(id){ const p = PLANNED[id] || {title:id, tagline:''};
  return '<div class="c" style="--ac1:#4b5563;--ac2:#374151">'+icoHTML('').ic+'<span class="pill">в разработке</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.tagline)+'</p></div>'; }
 function cardFor(id){ const c = DATA.find(x => x.id === id); return c ? courseCard(c) : planCard(id); }
 function isDone(id){ const c = DATA.find(x => x.id === id); if (!c) return false; const [d,t] = courseProg(c); return d === t; }
+function homeResumeTarget(){
+ const core = DATA.filter(x => /^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
+ const started = core.filter(c => c.lessons.some(l => { const st=L(c.id,l.id); return st.passed || (st.att||[]).length || st.quiz; }));
+ let c = started.find(x => x.lessons.some(l => !L(x.id,l.id).passed));
+ if (!c) c = core.find(x => courseUnlocked(x) && x.lessons.some(l => !L(x.id,l.id).passed));
+ if (!c) c = core[0];
+ let i = c ? c.lessons.findIndex(l => !L(c.id,l.id).passed) : 0;
+ if (i < 0) i = c ? c.lessons.length - 1 : 0;
+ while (c && i > 0 && !unlocked(c,i)) i--;
+ return c ? {course:c,index:i,lesson:c.lessons[i]} : null;
+}
+function renderHome(){
+ const core=DATA.filter(x=>/^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
+ const total=core.reduce((n,c)=>n+c.lessons.length,0);
+ const done=core.reduce((n,c)=>n+courseProg(c)[0],0);
+ const pct=total?Math.round(done/total*100):0;
+ const now=new Date(), hour=now.getHours();
+ $('homeGreeting').innerHTML=(hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер')+', <span>добро пожаловать!</span>';
+ $('homeDate').textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ $('homeOverallPercent').textContent=pct+'%';
+ $('homeOverallRing').style.setProperty('--home-pct',pct+'%');
+ $('homeDoneCount').textContent=done;
+ $('homeLeftCount').textContent=Math.max(0,total-done);
+ $('homeLevelMini').innerHTML=core.map((c,k)=>{const [d,t]=courseProg(c),p=t?Math.round(d/t*100):0;return '<div class="home-level-row"><span>У'+(k+1)+'</span><div><i style="width:'+p+'%"></i></div><b>'+p+'%</b></div>';}).join('');
+ const target=homeResumeTarget();
+ if(target){
+  const {course,index,lesson}=target,[d,t]=courseProg(course);
+  $('homeCourseLabel').textContent=course.title.toLocaleUpperCase('ru');
+  $('homeContinueTitle').textContent=course.title;
+  $('homeContinueLesson').textContent='Урок '+(index+1)+' из '+t+' · '+lesson.title;
+  $('homeContinueProgress').textContent=d+' из '+t+' уроков сдано';
+  $('homeContinuePercent').textContent=(t?Math.round(d/t*100):0)+'%';
+  $('homeContinueBar').style.width=(t?Math.round(d/t*100):0)+'%';
+  $('homeContinueBtn').innerHTML=(d?'Продолжить обучение':'Начать обучение')+' <span>→</span>';
+  $('homeContinueBtn').dataset.course=course.id;
+  $('homeContinueBtn').dataset.lesson=lesson.id;
+ } else {
+  $('homeContinueTitle').textContent='Программа завершена';
+  $('homeContinueLesson').textContent='Вы прошли все уроки основной программы.';
+  $('homeContinueBtn').textContent='Повторить последний урок';
+  $('homeContinueBtn').dataset.course='level6';
+  $('homeContinueBtn').dataset.lesson=core[core.length-1]?.lessons.slice(-1)[0]?.id||'';
+ }
+}
 function renderCat(){
  $('lvl').innerHTML = GROUPS.map(g => '<button role="tab" aria-selected="'+(g.id===grp)+'" class="'+(g.id===grp?'on':'')+'" data-g="'+g.id+'">'+g.emoji+' '+esc(g.title)+'</button>').join('');
  const g = GROUPS.find(x => x.id === grp) || GROUPS[0]; if (!g){ $('grid').innerHTML = ''; return; }
@@ -707,6 +793,9 @@ $('grid').addEventListener('click', e => { const b = e.target.closest('[data-c]'
 $('allGrid').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
 $('allBtn').onclick = () => { const h = $('allGrid').hidden = !$('allGrid').hidden; $('allBtn').textContent = h ? 'Показать все открытые курсы' : 'Скрыть список курсов'; };
 $('heroGo').onclick = () => go('level1');
+$('homeContinueBtn').onclick = e => { const b=e.currentTarget; go(b.dataset.course||'level1',b.dataset.lesson||null); };
+document.querySelector('.home-quick-grid').addEventListener('click',e=>{const b=e.target.closest('[data-home-action]');if(!b)return;const action=b.dataset.homeAction;if(action==='catalog')document.getElementById('cat').scrollIntoView({behavior:'smooth'});if(action==='mentor')document.getElementById('mentor').scrollIntoView({behavior:'smooth'});if(action==='profile')document.getElementById('loginBtn').click();});
+
 
 /* ---------- маршруты: #photo, #photo-p2 ---------- */
 let cur = null, curL = null, activePane = 'theory';
@@ -721,7 +810,7 @@ function go(cid, lid){
 function route(){
  const h = location.hash.slice(1), m = h.match(/^([a-z0-9]+)(?:-([a-z0-9]+))?$/);
  const c = m && DATA.find(x => x.id === m[1]);
- if (!c){ $('study').classList.remove('on'); return; }
+ if (!c){ $('study').classList.remove('on'); renderHome(); return; }
  let i = m[2] ? c.lessons.findIndex(l => l.id === m[2]) : 0; if (i < 0) i = 0;
  if (!unlocked(c, i)){ if (!courseUnlocked(c)){ history.replaceState(null,'',location.pathname+location.search); cur=null; $('study').classList.remove('on'); renderCat(); return; } go(c.id); return; }
  const changed = cur !== c || curL !== i;
@@ -730,7 +819,7 @@ function route(){
  if (changed) window.scrollTo({top: $('study').getBoundingClientRect().top + scrollY - 76, behavior:'smooth'});
 }
 window.addEventListener('hashchange', route);
-function rerender(){ renderCat(); if (cur) renderStudy(); }
+function rerender(){ renderCat(); renderHome(); if (cur) renderStudy(); }
 
 /* ---------- урок ---------- */
 function renderStudy(){
@@ -1031,7 +1120,7 @@ let lgN = 0; document.querySelector('.lg').addEventListener('click', () => { if 
 if (S.author) $('authorBtn').hidden = false;
 
 window.NA_go = go; window.NA_rerender = rerender;
-renderCat(); route();
+renderCat(); renderHome(); route();
 }
 </script>
 <script>
