@@ -960,7 +960,8 @@ function courseCard(c){
  const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
  const meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
  const owned=meta?!!meta.owned:(pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ'));
- const paid=meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned);
+ const core=/^level[1-6]$/.test(c.id);
+ const paid=!core&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
  const status=owned?'Куплен · доступ открыт':(paid?'Первый урок бесплатно':(d===t?'Завершён':(can?'Бесплатный курс':'Откроется после уровня '+(Number((c.id.match(/^level([2-6])$/)||[])[1]||1)-1))));
  const priceLabel=paid?(owned?'В вашей библиотеке':'Платный курс'):'Бесплатно';
  const launch=can?'<button class="btn s" type="button" data-c="'+esc(c.id)+'">'+(d===t?'Повторить курс':(d?'Продолжить →':'Начать'))+'</button>':'<button class="btn s g" type="button" disabled>🔒 Уровень закрыт</button>';
@@ -1172,6 +1173,8 @@ function renderCatalogCards(){
   card.hidden=!(matchText&&matchFilter);
   if(!card.hidden)visible++;
  });
+ // Применяем один и тот же фильтр к каталогу и развёрнутому блоку «Полная программа».
+ // allGrid остаётся источником карточек, поэтому при смене фильтра можно пересчитать весь список.
  grid.innerHTML='';
  cards.forEach(card=>{if(!card.hidden)grid.appendChild(card.cloneNode(true));});
  $('catalogEmpty').hidden=visible>0;
