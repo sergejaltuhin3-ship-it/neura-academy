@@ -465,7 +465,44 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="redesign.css">
 <link rel="stylesheet" href="./learning-app.css?v=1">
-</head>
+<style id="na-stage2-styles">
+.na-courses-page{min-height:100%;padding:42px 0 76px;background:radial-gradient(ellipse at 85% 0%,rgba(96,76,210,.13),transparent 40%)}
+.na-courses-wrap{width:min(1160px,calc(100% - 40px));margin:0 auto}
+.na-courses-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}
+.na-courses-head h1{font:600 clamp(30px,4vw,42px) var(--hf);margin:8px 0}
+.na-courses-head p{color:var(--mut);margin:0;max-width:650px}
+.na-courses-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.na-course-metric{padding:17px 19px;border:1px solid var(--line2);border-radius:17px;background:linear-gradient(145deg,rgba(20,25,49,.82),rgba(11,15,31,.88))}
+.na-course-metric b{display:block;font:700 25px var(--hf);margin-bottom:4px}
+.na-course-metric span{font-size:12px;color:var(--mut)}
+.na-courses-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.na-my-course{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(145deg,rgba(24,24,43,.92),rgba(13,15,30,.94));min-width:0}
+.na-my-course-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.na-my-course-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:rgba(139,92,246,.18);font-size:20px}
+.na-my-course-status{font-size:11px;font-weight:800;color:#b9a9ff;padding:6px 9px;border:1px solid rgba(167,139,250,.22);border-radius:99px;background:rgba(139,92,246,.1)}
+.na-my-course h2{font:600 17px/1.3 var(--hf);margin:0}
+.na-my-course p{font-size:13px;line-height:1.55;color:var(--mut);margin:0;min-height:40px}
+.na-my-course-meta{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:11px}
+.na-my-course-track{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.na-my-course-track i{display:block;height:100%;border-radius:inherit;background:var(--grad)}
+.na-my-course-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.na-my-course-actions .btn{font-size:12px;min-height:37px;padding:8px 12px}
+.na-my-course-actions .na-course-extra{display:inline-flex;align-items:center}
+.na-my-course-actions .na-course-extra .btn{font-size:12px;min-height:37px;padding:8px 12px}
+.na-courses-empty{padding:36px 20px;text-align:center;border:1px dashed var(--line2);border-radius:20px;color:var(--mut)}
+.na-courses-empty>span{display:block;font-size:30px;color:var(--v2);margin-bottom:10px}
+.na-courses-empty b{display:block;color:var(--ink);font-size:17px}
+.na-courses-empty p{max-width:480px;margin:8px auto 18px;font-size:13px}
+.home-owned-section{margin:32px 0 8px}
+.home-owned-section .home-section-head>a{color:var(--v2);font-size:13px;font-weight:800;text-decoration:none}
+.home-owned-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-owned-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--glass);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.home-owned-card b,.home-owned-card small{display:block}
+.home-owned-card b{font-size:13px;margin-bottom:7px}
+.home-owned-card small{font-size:11px;color:var(--mut)}
+.home-owned-card .home-progress-track{margin-top:10px}
+@media(max-width:760px){.na-courses-wrap{width:calc(100% - 28px)}.na-courses-head{align-items:flex-start;flex-direction:column}.na-courses-summary{gap:8px}.na-course-metric{padding:13px}.na-course-metric b{font-size:20px}.na-courses-grid{grid-template-columns:1fr}.home-owned-grid{grid-template-columns:1fr}.home-owned-section{margin-top:25px}}
+</style></head>
 <body>
 <div id="naToast" class="na-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <div id="naSaveStatus" class="na-save-status" role="status" aria-live="polite" aria-atomic="true" hidden><span aria-hidden="true">✓</span> Прогресс обновлён</div>
@@ -528,11 +565,12 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   </div>
   <div class="home-section-head"><div><span class="home-kicker">БЫСТРЫЙ ДОСТУП</span><h2>Куда хотите перейти?</h2></div><span class="home-muted">Всё необходимое — рядом</span></div>
   <div class="home-quick-grid">
-   <a href="#cat" class="home-quick"><span class="home-quick-icon violet">▦</span><span><b>Каталог курсов</b><small>Все уровни и направления</small></span><i>→</i></a>
-   <a href="#mentor" class="home-quick"><span class="home-quick-icon blue">✦</span><span><b>ИИ-наставник</b><small>Разборы и помощь в обучении</small></span><i>→</i></a>
+   <a href="#app-catalog" class="home-quick"><span class="home-quick-icon violet">▦</span><span><b>Каталог курсов</b><small>Все уровни и направления</small></span><i>→</i></a>
+   <a href="#app-mentor" class="home-quick"><span class="home-quick-icon blue">✦</span><span><b>ИИ-наставник</b><small>Разборы и помощь в обучении</small></span><i>→</i></a>
    <button type="button" class="home-quick" data-home-action="profile"><span class="home-quick-icon green">◎</span><span><b>Мой профиль</b><small>Вход и информация об аккаунте</small></span><i>→</i></button>
    <a class="home-quick" href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener"><span class="home-quick-icon amber">◉</span><span><b>Сообщество</b><small>Общение и поддержка</small></span><i>↗</i></a>
   </div>
+  <div class="home-owned-section"><div class="home-section-head"><div><span class="home-kicker">ВАШЕ ОБУЧЕНИЕ</span><h2>Мои курсы</h2></div><a href="#app-courses">Все курсы →</a></div><div class="home-owned-grid" id="homeOwnedCourses"></div></div>
   <div class="home-footer-note"><span>✦</span> 6 уровней · 165 практических уроков · обучение с проверкой ИИ-наставника</div>
  </div>
 </section>
@@ -701,8 +739,13 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   </div>
  </div>
 </section>
-<section id="naScreenCourses" class="na-app-placeholder" aria-labelledby="naCoursesTitle">
- <div class="na-placeholder-card"><span class="na-placeholder-icon">▦</span><p class="na-placeholder-kicker">NEURA ACADEMY · ОБУЧЕНИЕ</p><h1 id="naCoursesTitle">Мои курсы</h1><p>Здесь будет единое пространство ваших начатых, купленных и завершённых курсов. На этом этапе существующий каталог и учебные данные не переносились.</p><a class="btn" href="#app-catalog">Открыть каталог курсов →</a></div>
+<section id="naScreenCourses" class="na-courses-page" aria-labelledby="naCoursesTitle">
+ <div class="na-courses-wrap">
+  <div class="na-courses-head"><div><span class="home-kicker">NEURA ACADEMY · ОБУЧЕНИЕ</span><h1 id="naCoursesTitle">Мои курсы</h1><p>Ваши направления, покупки и текущий прогресс — только по реальным данным аккаунта и обучения.</p></div><a class="btn g s" href="#app-catalog">Открыть каталог ↗</a></div>
+  <div class="na-courses-summary" id="naCoursesSummary"></div>
+  <div class="na-courses-grid" id="naCoursesGrid" aria-live="polite"></div>
+  <div class="na-courses-empty" id="naCoursesEmpty" hidden><span>▦</span><b>Пока нет дополнительных курсов</b><p>Основная программа уже доступна в вашем учебном кабинете. Выберите новое направление в каталоге.</p><a class="btn" href="#app-catalog">Перейти в каталог →</a></div>
+ </div>
 </section>
 <section id="naScreenTasks" class="na-app-placeholder" aria-labelledby="naTasksTitle">
  <div class="na-placeholder-card"><span class="na-placeholder-icon">✓</span><p class="na-placeholder-kicker">NEURA ACADEMY · ПРАКТИКА</p><h1 id="naTasksTitle">Мои задания</h1><p>Здесь появится единый список черновиков, отправленных работ и оценок. Существующая проверка заданий продолжает работать внутри уроков.</p><a class="btn g" href="#app-home">Вернуться на главную</a></div>
@@ -831,6 +874,48 @@ function homeResumeTarget(){
  while (c && i > 0 && !unlocked(c,i)) i--;
  return c ? {course:c,index:i,lesson:c.lessons[i]} : null;
 }
+function naCourseAccess(c,d,t){
+ const pill = typeof window.NA_pill === 'function' ? window.NA_pill(c,d,t) : '';
+ const buy = typeof window.NA_buyBtn === 'function' ? window.NA_buyBtn(c) : '';
+ const owned = buy.includes('Обновить доступ') || pill.includes('куплен');
+ const paid = pill.includes('1-й урок бесплатно') || owned;
+ const core = /^level[1-6]$/.test(c.id);
+ const free = c.price === 'бесплатно' || core;
+ const started = c.lessons.some(l=>{const st=L(c.id,l.id);return st.passed||(st.att||[]).length||st.quiz;});
+ return {pill,buy,owned,paid,core,free,started};
+}
+function naMyCourses(){
+ const core=DATA.filter(c=>/^level[1-6]$/.test(c.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
+ const extras=DATA.filter(c=>!/^level[1-6]$/.test(c.id)).filter(c=>{
+  const [d,t]=courseProg(c),a=naCourseAccess(c,d,t);
+  return a.owned || a.started || (a.free && c.price === 'бесплатно');
+ });
+ return core.concat(extras);
+}
+function renderMyCourses(){
+ const list=naMyCourses(),grid=$('naCoursesGrid'),empty=$('naCoursesEmpty'),summary=$('naCoursesSummary');
+ if(!grid||!empty||!summary)return;
+ const total=list.length,done=list.filter(c=>courseProg(c)[0]===c.lessons.length).length;
+ const started=list.filter(c=>courseProg(c)[0]>0).length;
+ summary.innerHTML='<div class="na-course-metric"><b>'+total+'</b><span>курсов в вашем кабинете</span></div><div class="na-course-metric"><b>'+started+'</b><span>курсов с прогрессом</span></div><div class="na-course-metric"><b>'+done+'</b><span>курсов завершено</span></div>';
+ grid.innerHTML=list.map(c=>{
+  const [d,t]=courseProg(c),pct=t?Math.round(d/t*100):0,access=naCourseAccess(c,d,t),can=courseUnlocked(c);
+  const status=d===t?'Завершён':(access.owned?'Куплен · доступ открыт':(access.core?'В основной программе':(access.free?'Бесплатный курс':'Начат · первый урок доступен')));
+  const action=access.owned&&access.buy?access.buy:(access.paid&&!access.owned?access.buy:'');
+  const next=c.lessons.find(l=>!L(c.id,l.id).passed)||c.lessons[t-1];
+  const courseAction=action?'<span class="na-course-extra">'+action+'</span>':'';
+  return '<article class="na-my-course"><div class="na-my-course-top"><span class="na-my-course-icon">✦</span><span class="na-my-course-status">'+esc(status)+'</span></div><h2>'+esc(c.title)+'</h2><p>'+esc(c.tagline||'Практический курс Neura Academy.')+'</p><div class="na-my-course-meta"><span>'+d+' из '+t+' уроков сдано</span><b>'+pct+'%</b></div><div class="na-my-course-track"><i style="width:'+pct+'%"></i></div><div class="na-my-course-actions"><button class="btn s" type="button" data-my-course="'+esc(c.id)+'" '+(!can?'disabled':'')+'>'+(d===t?'Повторить курс':'Продолжить →')+'</button>'+courseAction+'</div></article>';
+ }).join('');
+ empty.hidden=list.length>0;grid.hidden=!list.length;
+}
+function renderHomeCourses(){
+ const grid=$('homeOwnedCourses');if(!grid)return;
+ const list=naMyCourses().slice(0,3);
+ grid.innerHTML=list.map(c=>{
+  const [d,t]=courseProg(c),pct=t?Math.round(d/t*100):0;
+  return '<button class="home-owned-card" type="button" data-my-course="'+esc(c.id)+'"><b>'+esc(c.title)+'</b><small>'+d+' из '+t+' уроков · '+pct+'%</small><div class="home-progress-track"><i style="width:'+pct+'%"></i></div></button>';
+ }).join('');
+}
 function renderHome(){
  const core=DATA.filter(x=>/^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
  const total=core.reduce((n,c)=>n+c.lessons.length,0);
@@ -863,6 +948,7 @@ function renderHome(){
   $('homeContinueBtn').dataset.course='level6';
   $('homeContinueBtn').dataset.lesson=core[core.length-1]?.lessons.slice(-1)[0]?.id||'';
  }
+ renderHomeCourses();
 }
 function renderProfile(){
  const core=DATA.filter(c=>/^level[1-6]$/.test(c.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))),all=core.flatMap(c=>c.lessons.map((lesson,index)=>({course:c,lesson,index,state:L(c.id,lesson.id)}))),done=all.filter(x=>x.state.passed),grades=done.map(x=>Number(x.state.grade)||0).filter(Boolean),levels=core.filter(c=>courseProg(c)[0]===c.lessons.length).length;
@@ -895,6 +981,7 @@ $('allGrid').addEventListener('click', e => { const b = e.target.closest('[data-
 $('allBtn').onclick = () => { const h = $('allGrid').hidden = !$('allGrid').hidden; $('allBtn').textContent = h ? 'Показать все открытые курсы' : 'Скрыть список курсов'; };
 $('heroGo').onclick = () => go('level1');
 $('homeContinueBtn').onclick = e => { const b=e.currentTarget; go(b.dataset.course||'level1',b.dataset.lesson||null); };
+document.getElementById('naViewport').addEventListener('click',e=>{const b=e.target.closest('[data-my-course]');if(b){go(b.dataset.myCourse);}});
 document.querySelector('.home-quick-grid').addEventListener('click',e=>{const b=e.target.closest('[data-home-action="profile"]');if(b){e.preventDefault();openProfile();}});
 
 
@@ -931,6 +1018,7 @@ function setAppScreen(screen){
  });
  $('study').classList.toggle('on', screen === 'lesson');
  if (screen === 'home') renderHome();
+ if (screen === 'courses') renderMyCourses();
  if (screen === 'profile') renderProfile();
 }
 function route(){
@@ -953,7 +1041,7 @@ function route(){
  if (changed) $('study').scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.addEventListener('hashchange', route);
-function rerender(){ renderCat(); renderHome(); if (cur) renderStudy(); }
+function rerender(){ renderCat(); renderHome(); renderMyCourses(); if (cur) renderStudy(); }
 
 /* ---------- урок ---------- */
 function renderStudy(){
@@ -1254,7 +1342,7 @@ let lgN = 0; document.querySelector('.lg').addEventListener('click', () => { if 
 if (S.author) $('authorBtn').hidden = false;
 
 window.NA_go = go; window.NA_rerender = rerender;
-renderCat(); renderHome(); route();
+renderCat(); renderHome(); renderMyCourses(); route();
 }
 </script>
 <script>
