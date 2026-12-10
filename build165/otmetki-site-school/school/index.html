@@ -932,8 +932,9 @@ function courseCard(c){
  const [d,t]=courseProg(c),k=icoHTML(c.id),mins=c.lessons.reduce((sum,l)=>sum+(l.min||0),0),can=courseUnlocked(c);
  const pill=typeof window.NA_pill==='function'?window.NA_pill(c,d,t):(can?'открыт':'закрыт');
  const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
- const owned=pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ');
- const paid=pill.toLowerCase().includes('1-й урок бесплатно')||owned;
+ const meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
+ const owned=meta?!!meta.owned:(pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ'));
+ const paid=meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned);
  const status=owned?'Куплен · доступ открыт':(paid?'Первый урок бесплатно':(d===t?'Завершён':(can?'Бесплатный курс':'Откроется после уровня '+(Number((c.id.match(/^level([2-6])$/)||[])[1]||1)-1))));
  const priceLabel=paid?(owned?'В вашей библиотеке':'Платный курс'):'Бесплатно';
  const launch=can?'<button class="btn s" type="button" data-c="'+esc(c.id)+'">'+(d===t?'Повторить курс':(d?'Продолжить →':'Начать'))+'</button>':'<button class="btn s g" type="button" disabled>🔒 Уровень закрыт</button>';
@@ -964,8 +965,9 @@ function homeResumeTarget(){
 function naCourseAccess(c,d,t){
  const pill = typeof window.NA_pill === 'function' ? window.NA_pill(c,d,t) : '';
  const buy = typeof window.NA_buyBtn === 'function' ? window.NA_buyBtn(c) : '';
- const owned = buy.includes('Обновить доступ') || pill.includes('куплен');
- const paid = pill.includes('1-й урок бесплатно') || owned;
+ const meta = typeof window.NA_courseMeta === 'function' ? window.NA_courseMeta(c) : null;
+ const owned = meta ? !!meta.owned : (buy.includes('Обновить доступ') || pill.includes('куплен'));
+ const paid = meta ? !!meta.paid : (pill.includes('1-й урок бесплатно') || owned);
  const core = /^level[1-6]$/.test(c.id);
  const free = c.price === 'бесплатно' || core;
  const started = c.lessons.some(l=>{const st=L(c.id,l.id);return st.passed||(st.att||[]).length||st.quiz;});
@@ -1618,6 +1620,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  const hdr = () => sid ? {Authorization: 'Bearer ' + sid} : {};
  const isPaid = c => !!ME.paid[c.id], owns = c => ME.owned.includes(c.id);
  const hasLocked = c => c.lessons.some(l => l.locked);
+ window.NA_courseMeta = c => ({owned:owns(c),paid:isPaid(c)});
  // подписи и кнопки, которые вызывает код школы
  window.NA_pill = (c, d, t) => { if (d === t) return 'пройден ✓'; if (!isPaid(c) && !hasLocked(c)) return 'открыт · бесплатно'; if (owns(c) && !hasLocked(c)) return 'куплен · открыт'; return '1-й урок бесплатно · ' + esc((ME.paid[c.id] || {}).price_text || 'платный'); };
  window.NA_buyBtn = c => { const p = ME.paid[c.id]; if (!p && !hasLocked(c)) return '';
