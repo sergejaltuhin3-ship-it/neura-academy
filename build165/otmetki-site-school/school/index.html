@@ -598,7 +598,14 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 .na-learning-paths[open]>summary{margin-bottom:18px}
 @media(max-width:760px){.na-home-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.na-home-lists{grid-template-columns:1fr}.na-course-filters{gap:6px}.na-course-filters button{padding:8px 11px}}
 @media(max-width:760px){.na-courses-wrap{width:calc(100% - 28px)}.na-courses-head{align-items:flex-start;flex-direction:column}.na-courses-summary{gap:8px}.na-course-metric{padding:13px}.na-course-metric b{font-size:20px}.na-courses-grid{grid-template-columns:1fr}.home-owned-grid{grid-template-columns:1fr}.home-owned-section{margin-top:25px}}
-</style></head>
+</style><style id="na-profile-actions">
+.profile-identity{flex-wrap:wrap}
+.profile-logout-btn{border:1px solid rgba(251,113,133,.32);background:rgba(251,113,133,.09);color:#ffc1cb;border-radius:12px;padding:11px 15px;font:700 13px Manrope,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.profile-logout-btn:hover{background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.55)}
+.profile-logout-btn[hidden]{display:none!important}
+@media(max-width:620px){.profile-identity{align-items:flex-start}.profile-identity .profile-login-btn,.profile-identity .profile-logout-btn{width:100%;justify-content:center}}
+</style>
+</head>
 <body>
 <div id="naToast" class="na-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <div id="naSaveStatus" class="na-save-status" role="status" aria-live="polite" aria-atomic="true" hidden><span aria-hidden="true">✓</span> Прогресс обновлён</div>
@@ -689,7 +696,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 </section>
 <section id="studentProfile" class="student-profile-page"><div class="profile-page-wrap">
 <div class="profile-page-head"><div><span class="home-kicker">NEURA ACADEMY · ЛИЧНЫЙ КАБИНЕТ</span><h1>Мой профиль</h1><p>Ваш прогресс, достижения и история обучения.</p></div><a class="profile-back" href="#homeDashboard">← На главную</a></div>
-<article class="profile-identity"><div class="profile-big-avatar">У</div><div class="profile-identity-copy"><span class="profile-eyebrow">УЧЕНИК NEURA ACADEMY</span><h2>Мой учебный профиль</h2><p>Локальный профиль · прогресс хранится в этом браузере.</p></div><button class="profile-login-btn" id="profileLoginBtn" type="button">Аккаунт и вход ↗</button></article>
+<article class="profile-identity"><div class="profile-big-avatar">У</div><div class="profile-identity-copy"><span class="profile-eyebrow">УЧЕНИК NEURA ACADEMY</span><h2>Мой учебный профиль</h2><p>Локальный профиль · прогресс хранится в этом браузере.</p></div><button class="profile-login-btn" id="profileLoginBtn" type="button">Аккаунт и вход ↗</button><button class="profile-logout-btn" id="profileLogoutBtn" type="button" hidden>Выйти из аккаунта</button></article>
 <div class="profile-stat-grid"><article class="profile-stat"><span>Завершено уроков</span><b id="profileDone">0</b><small>из 165 основных</small></article><article class="profile-stat"><span>Общий прогресс</span><b id="profilePercent">0%</b><small>всей программы</small></article><article class="profile-stat"><span>Средняя оценка</span><b id="profileAverage">—</b><small>по завершённым урокам</small></article><article class="profile-stat"><span>Уровней завершено</span><b id="profileLevels">0 / 6</b><small>последовательный путь</small></article></div>
 <div class="profile-content-grid"><article class="profile-panel"><div class="profile-panel-head"><div><span class="home-kicker">ВАШИ РЕЗУЛЬТАТЫ</span><h2>Достижения</h2></div><span class="profile-panel-mark">✦</span></div><div class="profile-achievements" id="profileAchievements"></div></article><article class="profile-panel"><div class="profile-panel-head"><div><span class="home-kicker">ПУТЬ ОБУЧЕНИЯ</span><h2>Прогресс по уровням</h2></div></div><div class="profile-levels" id="profileLevelsList"></div></article></div>
 <article class="profile-panel"><div class="profile-panel-head"><div><span class="home-kicker">ИСТОРИЯ ОБУЧЕНИЯ</span><h2>Завершённые уроки</h2><p>Уроки, по которым выполнены условия завершения.</p></div><span class="profile-history-count" id="profileHistoryCount">0 уроков</span></div><div class="profile-completed-list" id="profileCompleted"></div></article>
@@ -1117,7 +1124,7 @@ function renderHome(){
   $('homeContinueProgress').textContent=d+' из '+t+' уроков сдано';
   $('homeContinuePercent').textContent=(t?Math.round(d/t*100):0)+'%';
   $('homeContinueBar').style.width=(t?Math.round(d/t*100):0)+'%';
-  $('homeContinueBtn').innerHTML=(d?'Продолжить обучение':'Начать обучение')+' <span>→</span>';
+  $('homeContinueBtn').innerHTML=(d?'Продолжить урок':'Начать первый урок')+' <span>→</span>';
   $('homeContinueBtn').dataset.course=course.id;
   $('homeContinueBtn').dataset.lesson=lesson.id;
  } else {
@@ -1826,11 +1833,13 @@ renderCat(); renderHome(); renderMyCourses(); route();
    if (h) h.textContent = nm || 'Аккаунт Telegram';
    if (p) p.textContent = 'Вы вошли через Telegram. Купленные курсы открыты на вашем аккаунте, прогресс по урокам хранится в этом браузере.';
    if (bt) bt.textContent = 'Аккаунт Telegram ↗';
+   const logout=$('profileLogoutBtn'); if(logout) logout.hidden=false;
   } else {
    if (av) av.textContent = 'У';
    if (h) h.textContent = 'Мой учебный профиль';
    if (p) p.textContent = 'Локальный профиль · прогресс хранится в этом браузере.';
    if (bt) bt.textContent = 'Аккаунт и вход ↗';
+   const logout=$('profileLogoutBtn'); if(logout) logout.hidden=true;
   }
  }
  async function refresh(keep){
@@ -1887,6 +1896,8 @@ renderCat(); renderHome(); renderMyCourses(); route();
  });
  const a = $('tgLogin');
  if (a) a.addEventListener('click', e => { if (!tok){ e.preventDefault(); newToken().then(ok => { if (ok) location.href = tokUrl; }); } startPoll(); });
+ const profileOut=$('profileLogoutBtn');
+ if(profileOut) profileOut.addEventListener('click',()=>{ const existing=$('tgOut'); if(existing) existing.click(); });
  const out = $('tgOut');
  if (out) out.addEventListener('click', async () => { try { await fetch(API + '/school/logout', {method:'POST', headers: hdr()}); } catch(e) {} sid = ''; try { localStorage.removeItem('na2_tg'); } catch(e) {} ME.logged_in = false; ME.owned = []; location.reload(); });
  try { const pp = JSON.parse(localStorage.getItem('na2_tgpend') || 'null'); if (pp && !sid && Date.now() - pp.ts < 600000){ tok = pp.t; tokUrl = pp.u; startPoll(pp.ts); } else if (pp) pendClear(); } catch(e) {}
