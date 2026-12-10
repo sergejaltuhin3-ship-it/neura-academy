@@ -943,6 +943,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <p id="dlgText">Аккаунт не нужен: прогресс сохраняется в этом браузере. Чтобы получать новости и задавать вопросы, зарегистрируйтесь в нашем Telegram-боте.</p>
   <div class="col">
    <button class="btn" id="dlgGo" type="button">Продолжить обучение</button>
+   <div id="tgWidgetBox" class="tgwidget" hidden></div><p class="hint" id="tgWidgetErr" hidden></p>
    <a class="btn" id="tgLogin" href="https://t.me/otmetki_app_bot?start=school" target="_blank" rel="noopener">Войти через Telegram ↗</a><p class="hint" id="tgState" hidden></p><button class="btn g" id="tgOut" type="button" hidden>Выйти</button>
   </div>
  </div>
@@ -1875,9 +1876,26 @@ renderCat(); renderHome(); renderMyCourses(); route();
   await loadContent();
   const b = $('loginBtn'); if (b) { const label=b.querySelector('.profile-label'), avatar=b.querySelector('.profile-avatar'); if(label) label.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; else b.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; if(avatar) avatar.textContent=ME.logged_in && ME.name ? ME.name.trim().charAt(0).toUpperCase() : 'У'; }
   syncProfileIdentity();
+  mountTgWidget();
  if (window.NA_rerender) NA_rerender();
  }
  window.NA_reload = refresh;
+ // Быстрый вход: официальный виджет Telegram. Включается только когда сервер сообщил tg_widget (иначе остаётся вход через бота).
+ function mountTgWidget(){
+  const box = $('tgWidgetBox'); if (!box || box.dataset.m || !ME.tg_widget || ME.logged_in) return;
+  box.dataset.m = '1'; box.hidden = false;
+  window.NA_tgAuth = async u => {
+   const er = $('tgWidgetErr'); if (er) er.hidden = true;
+   try {
+    const r = await fetch(API + '/school/login/tg', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(u)}); const j = await r.json();
+    if (j && j.ok && j.sid){ sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {} await refresh(true); const d = $('loginDlg'); if (d && d.open) setTimeout(() => d.close(), 700); return; }
+   } catch(e) {}
+   if (er){ er.textContent = 'Не удалось войти. Попробуйте ещё раз или войдите через бота.'; er.hidden = false; }
+  };
+  const sc = document.createElement('script'); sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+  sc.setAttribute('data-telegram-login', 'otmetki_app_bot'); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-userpic', 'false'); sc.setAttribute('data-radius', '10'); sc.setAttribute('data-request-access', 'write'); sc.setAttribute('data-onauth', 'NA_tgAuth(user)');
+  box.appendChild(sc);
+ }
  // вход: сайт → Telegram (подтвердить кнопкой) → сайт обновляется сам
  let poll = null, tok = '', tokUrl = '';
  async function newToken(){
