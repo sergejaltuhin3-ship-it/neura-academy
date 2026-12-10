@@ -793,7 +793,7 @@ function renderProfile(){
  const show=localStorage.getItem('na_profile_show')!=='false';$('profileShowCompleted').checked=show;$('profileSmoothScroll').checked=localStorage.getItem('na_profile_smooth')!=='false';$('profileHistoryCount').textContent=done.length+' уроков';$('profileCompleted').hidden=!show;
  $('profileCompleted').innerHTML=done.length?done.slice().reverse().map(x=>'<div class="profile-completed-row"><span class="profile-completed-check">✓</span><span><b>'+esc(x.lesson.title)+'</b><small>'+esc(x.course.title)+' · Урок '+(x.index+1)+'</small></span><strong>'+(x.state.grade?'Оценка '+x.state.grade:'Сдано')+'</strong></div>').join(''):'<div class="profile-empty"><b>Здесь появятся ваши результаты</b><p>Завершите первый урок — и он отобразится в истории.</p></div>';
 }
-function openProfile(){renderProfile();$('studentProfile').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start');}
+function openProfile(){renderProfile();$('studentProfile').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
 $('profileLoginBtn').addEventListener('click',()=> $('loginBtn').click());
 $('profileShowCompleted').addEventListener('change',e=>{localStorage.setItem('na_profile_show',String(e.target.checked));$('profileCompleted').hidden=!e.target.checked;});
 $('profileSmoothScroll').addEventListener('change',e=>{localStorage.setItem('na_profile_smooth',String(e.target.checked));$('profileSettingsNote').textContent='Настройка сохранена.';});
