@@ -682,6 +682,27 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
  .na-mobile-nav a:focus-visible{outline:2px solid #b8a4ff;outline-offset:-2px}
 }
 @media(prefers-reduced-motion:reduce){.na-mobile-nav a{transition:none}}
+
+/* Шаг 2 · мелкая мобильная полировка CTA и обложки */
+@media(max-width:620px){
+ #study.na-lesson-v2-active .na-lesson-bottom>.na-lesson-next{
+  display:flex!important;
+  flex:0 0 100%!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:54px;
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 19px;
+  font-size:16px;
+  font-weight:800;
+  box-shadow:0 12px 30px -9px rgba(112,102,255,.72),inset 0 1px 0 #ffffff66;
+ }
+ #study.na-lesson-v2-active .na-lesson-cover .na-cover-label{display:none!important}
+ #study.na-lesson-v2-active .na-lesson-cover strong{display:block;line-height:1.25}
+}
 </style>
 </head>
 <body>
