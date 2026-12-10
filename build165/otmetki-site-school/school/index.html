@@ -609,7 +609,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
    <a class="home-quick" href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener"><span class="home-quick-icon amber">◉</span><span><b>Сообщество</b><small>Общение и поддержка</small></span><i>↗</i></a>
   </div>
   <div class="home-owned-section"><div class="home-section-head"><div><span class="home-kicker">ВАШЕ ОБУЧЕНИЕ</span><h2>Мои курсы</h2></div><a href="#app-courses">Все курсы →</a></div><div class="home-owned-grid" id="homeOwnedCourses"></div></div>
-  <section class="na-home-insights" aria-label="Сводка обучения">
+  <div class="na-home-insights" aria-label="Сводка обучения">
    <div class="home-section-head"><div><span class="home-kicker">ВАШИ РЕЗУЛЬТАТЫ</span><h2>Учебная статистика</h2></div></div>
    <div class="na-home-insights-grid">
     <article class="na-home-insight"><span>Средняя оценка</span><b id="homeAverageGrade">—</b><span>по проверенным урокам</span></article>
@@ -620,7 +620,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
     <article class="na-home-list"><h3>Последние изученные уроки</h3><div id="homeRecentLessons"></div></article>
     <article class="na-home-list"><h3>Достижения</h3><div id="homeAchievementList"></div></article>
    </div>
-  </section>
+  </div>
   <div class="home-quick-grid na-home-quick-extra">
    <a href="#app-courses" class="home-quick"><span class="home-quick-icon violet">▤</span><span><b>Мои курсы</b><small>Начатые и купленные программы</small></span><i>→</i></a>
    <a href="#app-tasks" class="home-quick"><span class="home-quick-icon green">✓</span><span><b>Мои задания</b><small>Практика и результаты</small></span><i>→</i></a>
@@ -1055,14 +1055,14 @@ function renderHome(){
   $('homeContinueBtn').dataset.lesson=core[core.length-1]?.lessons.slice(-1)[0]?.id||'';
  }
  renderHomeCourses();
- const all=core.flatMap(c=>c.lessons.map((lesson,index)=>({course:c,lesson,index,state:L(c.id,lesson.id)})));
- const graded=all.filter(x=>x.state.passed&&Number(x.state.grade)>0).map(x=>Number(x.state.grade));
+ const allLessons=DATA.flatMap(c=>c.lessons.map((lesson,index)=>({course:c,lesson,index,state:L(c.id,lesson.id)})));
+ const graded=allLessons.filter(x=>x.state.passed&&Number(x.state.grade)>0).map(x=>Number(x.state.grade));
  $('homeAverageGrade').textContent=graded.length?(graded.reduce((a,b)=>a+b,0)/graded.length).toFixed(1).replace('.',','):'—';
  const available=DATA.filter(c=>courseUnlocked(c)||naCourseAccess(c).owned);
  $('homeAvailableCourses').textContent=available.length;
- const active=all.filter(x=>!x.state.passed&&((x.state.att||[]).length||x.state.quiz>0||(x.state.pr?.att||[]).length||String(x.state.pr?.draft||'').trim().length>0));
+ const active=allLessons.filter(x=>!x.state.passed&&((x.state.att||[]).length||x.state.quiz>0||(x.state.pr?.att||[]).length||String(x.state.pr?.draft||'').trim().length>0));
  $('homeActiveTasks').textContent=active.length;
- const recent=all.filter(x=>x.state.passed).sort((a,b)=>(Number(b.state.passedAt)||0)-(Number(a.state.passedAt)||0)).slice(0,4);
+ const recent=allLessons.filter(x=>x.state.passed).sort((a,b)=>(Number(b.state.passedAt)||0)-(Number(a.state.passedAt)||0)).slice(0,4);
  $('homeRecentLessons').innerHTML=recent.length?recent.map(x=>'<div class="na-home-row"><span>'+esc(x.lesson.title)+'</span><small>'+esc(x.course.title)+'</small></div>').join(''):'<div class="na-home-empty">Вы ещё не завершили уроки. После первой сдачи здесь появится история.</div>';
  const levels=core.filter(c=>courseProg(c)[0]===c.lessons.length).length;
  const badges=[['✦','Первый шаг',done>=1],['⚡','Вошли в ритм',done>=5],['◈','Практик',done>=10],['🏆','Первый уровень',levels>=1],['🚀','Мастер практики',done>=50],['👑','Выпускник',done>=165]];
