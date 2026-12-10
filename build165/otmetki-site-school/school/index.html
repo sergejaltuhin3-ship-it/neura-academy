@@ -1993,6 +1993,9 @@ renderCat(); renderHome(); renderMyCourses(); route();
  window.NA_pill = (c, d, t) => { if (d === t) return 'пройден ✓'; if (!isPaid(c) && !hasLocked(c)) return 'открыт · бесплатно'; if (owns(c) && !hasLocked(c)) return 'куплен · открыт'; return '1-й урок бесплатно · ' + esc((ME.paid[c.id] || {}).price_text || 'платный'); };
  window.NA_buyBtn = c => { const p = ME.paid[c.id]; if (!p && !hasLocked(c)) return '';
   if (ME.logged_in && owns(c)) return '<button class="btn" type="button" onclick="NA_reload()">Обновить доступ</button>';
+  const lbl = /^level[2-6]$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс';
+  if (!ME.logged_in) return '<p class="m buy-need">Чтобы купить, сначала войдите через Google, а затем привяжите свой Telegram: так мы увидим вашу покупку и откроем доступ.</p><button class="btn" type="button" onclick="NA_login()">' + lbl + (p ? ' · ' + esc(p.price_text) : '') + ': войти через Google</button>';
+  if (!ME.linked_tg) return '<p class="m buy-need">Сначала привяжите свой Telegram, чтобы купить курс: так мы увидим вашу покупку и откроем доступ.</p><button class="btn" type="button" onclick="NA_login()">Привязать Telegram</button>';
   return '<a class="btn" href="' + esc((p && p.buy_url) || 'https://t.me/otmetki_app_bot?start=buy_' + c.id) + '" target="_blank" rel="noopener">' + (/^level[2-6]$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс') + (p ? ' · ' + esc(p.price_text) : '') + ' ↗</a>' +
    (ME.logged_in ? '' : '<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Google</button>'); };
  window.NA_buyHTML = c => { if (!hasLocked(c) && !(/^level[2-6]$/.test(c.id) && isPaid(c) && !owns(c))) return '';
