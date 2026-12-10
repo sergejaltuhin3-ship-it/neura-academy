@@ -824,7 +824,7 @@ const GROUPS = window.SCHOOL_GROUPS || [], PLANNED = window.SCHOOL_PLANNED || {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PASS = 4;
-function maybePass(c, les, st){ if ((st.quiz||0)>=2 && (st.grade||0)>=PASS){ st.passed=true; save(); return true; } return false; }
+function maybePass(c, les, st){ if ((st.quiz||0)>=2 && (st.grade||0)>=PASS){ st.passed=true; st.passedAt=st.passedAt||Date.now(); save(); return true; } return false; }
 function speakSchoolText(text, onend){
  const clean=String(text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
  if (!clean) { if(onend) onend(); return false; }
@@ -952,7 +952,7 @@ function renderMyCourses(){
   const status=locked?'Закрыт · уровень '+levelNo[1]:(d===t?'Завершён':(access.owned?'Куплен · доступ открыт':(access.core?'В основной программе':(access.free?'Бесплатный курс':(access.started?'Начат · первый урок доступен':'Доступен')))));
   const action=access.owned&&access.buy?access.buy:(access.paid&&!access.owned?access.buy:'');
   const courseAction=action?'<span class="na-course-extra">'+action+'</span>':'';
-  const lockNote=locked?'<div class="na-my-course-lock">🔒 Откроется после уровня '+(Number(levelNo[1])-1)+'</div>':'';
+  const lockNote=locked?'<div class="na-my-course-lock">🔒 '+(levelNo?'Откроется после уровня '+(Number(levelNo[1])-1):'Доступ ограничен')+'</div>':'';
   const cta=d===t?'Повторить курс':(d>0?'Продолжить →':'Начать');
   return '<article class="na-my-course '+(locked?'is-locked':'')+'"><div class="na-my-course-top"><span class="na-my-course-icon">'+(locked?'🔒':'✦')+'</span><span class="na-my-course-status">'+esc(status)+'</span></div><h2>'+esc(c.title)+'</h2><p>'+esc(c.tagline||'Практический курс Neura Academy.')+'</p><div class="na-my-course-meta"><span>'+d+' из '+t+' уроков сдано</span><b>'+pct+'%</b></div><div class="na-my-course-track"><i style="width:'+pct+'%"></i></div>'+lockNote+'<div class="na-my-course-actions"><button class="btn s" type="button" data-my-course="'+esc(c.id)+'" '+(!can?'disabled aria-disabled="true"':'')+'>'+(locked?'🔒 Закрыт':cta)+'</button>'+courseAction+'</div></article>';
  }).join('');
@@ -1007,9 +1007,9 @@ function renderHome(){
  $('homeAverageGrade').textContent=graded.length?(graded.reduce((a,b)=>a+b,0)/graded.length).toFixed(1).replace('.',','):'—';
  const available=DATA.filter(c=>courseUnlocked(c)||naCourseAccess(c).owned);
  $('homeAvailableCourses').textContent=available.length;
- const active=all.filter(x=>!x.state.passed&&((x.state.att||[]).length||x.state.quiz>0));
+ const active=all.filter(x=>!x.state.passed&&((x.state.att||[]).length||x.state.quiz>0||(x.state.pr?.att||[]).length||String(x.state.pr?.draft||'').trim().length>0));
  $('homeActiveTasks').textContent=active.length;
- const recent=all.filter(x=>x.state.passed).sort((a,b)=>(Number(b.state.t)||0)-(Number(a.state.t)||0)).slice(0,4);
+ const recent=all.filter(x=>x.state.passed).sort((a,b)=>(Number(b.state.passedAt)||0)-(Number(a.state.passedAt)||0)).slice(0,4);
  $('homeRecentLessons').innerHTML=recent.length?recent.map(x=>'<div class="na-home-row"><span>'+esc(x.lesson.title)+'</span><small>'+esc(x.course.title)+'</small></div>').join(''):'<div class="na-home-empty">Вы ещё не завершили уроки. После первой сдачи здесь появится история.</div>';
  const levels=core.filter(c=>courseProg(c)[0]===c.lessons.length).length;
  const badges=[['✦','Первый шаг',done>=1],['⚡','Вошли в ритм',done>=5],['◈','Практик',done>=10],['🏆','Первый уровень',levels>=1],['🚀','Мастер практики',done>=50],['👑','Выпускник',done>=165]];
