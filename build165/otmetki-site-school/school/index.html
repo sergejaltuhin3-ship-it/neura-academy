@@ -502,6 +502,7 @@ footer{display:none!important}
 #study .na-lesson-cover{min-height:112px;max-height:140px;padding:14px 20px;border-radius:16px}
 #study .na-lesson-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px;margin:14px 0 10px}
 #study .na-lesson-step{min-width:0;min-height:52px;padding:8px 9px}
+#study .na-lesson-step span,#study .na-lesson-step small{display:block}
 #study .na-lesson-bottom{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 0;border-top:1px solid var(--line)}
 #study .na-lesson-next{min-width:190px;justify-content:space-between}
 #study .na-lesson-bottom>span{font-size:11px;color:var(--mut)}
@@ -1482,7 +1483,7 @@ function route(){
  if (!c){ setAppScreen('home'); return; }
  let i = m[2] ? c.lessons.findIndex(l => l.id === m[2]) : 0; if (i < 0) i = 0;
  if (!unlocked(c, i)){
-  if (!courseUnlocked(c)){ history.replaceState(null,'',location.pathname+location.search); cur=null; setAppScreen('catalog'); renderCat(); return; }
+  if (!courseUnlocked(c)){ const mt=levelMeta(c); if (mt && mt.paid){ cur=null; openCourseDetail(c.id); return; } history.replaceState(null,'',location.pathname+location.search); cur=null; setAppScreen('catalog'); renderCat(); return; }
   go(c.id); return;
  }
  const changed = cur !== c || curL !== i;
@@ -1497,7 +1498,7 @@ function rerender(){ renderCat(); renderHome(); renderMyCourses(); renderCatalog
 function renderStudy(){
  const c = cur, i = curL, les = c.lessons[i], st = L(c.id, les.id), [d,t] = courseProg(c);
   const levelIcons = ['✦','◈','⌘','⬡','⚡','♜'];
-  const levelNav = DATA.filter(x => /^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))).map((x,k)=>{ const [done,total]=courseProg(x), can=unlocked(x,0), pct=total?Math.round(done/total*100):0, locked=!can && x.id!==c.id, reason='Уровень откроется после прохождения всех уроков предыдущего уровня.'; return '<button type="button" class="level-link '+(x.id===c.id?'active':'')+'" data-course-go="'+esc(x.id)+'" '+(can?'':'disabled')+(locked?' title="'+esc(reason)+'"':'')+'><span class="level-progress-ring" style="--level-progress:'+pct+'%"><span class="level-symbol">'+(locked?'🔒':levelIcons[k])+'</span></span><span class="level-copy"><b>Уровень '+(k+1)+'</b><small>'+esc(x.title.replace(/^Уровень \\d+\\.\\s*/i,''))+'</small></span><span class="level-count">'+pct+'%</span></button>'; }).join('');
+  const levelNav = DATA.filter(x => /^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))).map((x,k)=>{ const [done,total]=courseProg(x), can=unlocked(x,0), pct=total?Math.round(done/total*100):0, locked=!can && x.id!==c.id, reason=(levelMeta(x)||{}).paid?'Платный уровень: нажмите, чтобы купить и открыть.':'Уровень откроется после прохождения всех уроков предыдущего уровня.'; return '<button type="button" class="level-link '+(x.id===c.id?'active':'')+'" data-course-go="'+esc(x.id)+'" '+(can||(levelMeta(x)||{}).paid?'':'disabled')+(locked?' title="'+esc(reason)+'"':'')+'><span class="level-progress-ring" style="--level-progress:'+pct+'%"><span class="level-symbol">'+(locked?'🔒':levelIcons[k])+'</span></span><span class="level-copy"><b>Уровень '+(k+1)+'</b><small>'+esc(x.title.replace(/^Уровень \d+\.\s*/i,''))+'</small></span><span class="level-count">'+pct+'%</span></button>'; }).join('');
  const side = '<aside class="side"><div class="program-head"><b>Программа обучения</b><span>6 уровней · 165 уроков</span></div><div class="level-list">'+levelNav+'</div><p class="lock-explain">🔒 '+(c.id==='level6'?'Это финальный уровень программы.':'Следующий уровень откроется автоматически после сдачи всех уроков текущего.')+'</p><div class="current-course-head"><span>Текущий уровень</span><b>'+esc(c.title)+'</b></div><button class="btn g s" id="toCat">← все курсы</button><h3>'+esc(c.title)+'</h3><div class="m">'+esc(c.forWhom)+'</div>'+
   '<div class="bar"><i style="width:'+Math.round(d/t*100)+'%"></i></div><div class="m">Сдано '+d+' из '+t+(d===t?' · курс пройден':'')+'</div><ol>'+
   c.lessons.map((l,k) => { const s = L(c.id, l.id), un = unlocked(c,k); const mod=(c.modules||[]).find(m=>m.lessonIds.includes(l.id)); const prev=k?c.lessons[k-1]:null; const showMod=mod && (!prev || prev.moduleId!==l.moduleId);
@@ -1522,14 +1523,14 @@ function renderStudy(){
  const resultPane = '<div class="box"><h3>Итоги урока</h3><div class="bar"><i style="width:'+Math.round(d/t*100)+'%"></i></div><p class="m">Сдано '+d+' из '+t+' в курсе «'+esc(c.title)+'»</p>'+
   (st.passed ? '<p class="note ok">Урок сдан на '+st.grade+'. '+(nx ? 'Открыт следующий урок.' : 'Это был последний урок курса — поздравляем!')+'</p>'+(nx ? '<button class="btn" data-go="'+nx.id+'">Следующий урок →</button>' : '') : '<p class="hint">Чтобы сдать урок: пройдите «Тест» и сдайте «Задание». Оценка 4 или 5 открывает следующий урок.</p>')+
   '<p class="hint" style="margin-top:12px">Итог всего курса: '+esc(c.result)+'</p></div>';
- const tabs = [['theory','Теория'], (les.practice?['practice','Практика']:null), ['task','Задание'], ['quiz','Тест'], ['result','Итоги']].filter(Boolean);
+ const tabs = [['theory','Теория'], (les.practice?['practice','Практика']:null), ['quiz','Тест'], ['task','Задание'], ['result','Итоги']].filter(Boolean);
  const panes = {theory:theoryPane, practice:practicePane, task:taskPane, quiz:quizPane, result:resultPane};
  if (!tabs.some(tb=>tb[0]===activePane)) activePane = 'theory';
  const tabnav = '<div class="tabnav">'+tabs.map((tb)=>'<button class="tabbtn'+(tb[0]===activePane?' on':'')+'" data-pane="'+tb[0]+'">'+tb[1]+'</button>').join('')+'</div>';
  const tabwrap = '<div class="tabwrap">'+tabs.map((tb)=>'<section class="tabpane'+(tb[0]===activePane?' show':'')+'" data-pane="'+tb[0]+'">'+panes[tb[0]]+'</section>').join('')+'</div>';
  const mentor = '<div class="box ask mentor"><div class="mentor-h"><div class="mentor-av">🧑‍🏫</div><div><h3>Наставник Артём</h3><p class="hint" style="margin:2px 0 0">Застряли или что-то непонятно в уроке? Спросите своими словами — помогу разобраться.</p></div></div><div class="mentor-quick-title">Быстрые запросы</div><div class="mentor-quick-actions"><button type="button" class="mentor-quick" data-mentor-mode="simple">Объясни проще</button><button type="button" class="mentor-quick" data-mentor-mode="examples">Приведи примеры</button><button type="button" class="mentor-quick" data-mentor-mode="task">Помоги с заданием</button><button type="button" class="mentor-quick" data-mentor-mode="check">Проверь ответ</button></div><textarea id="askIn" style="min-height:80px" placeholder="Например: не понимаю, чем промпт отличается от обычного вопроса"></textarea><div class="row"><button class="btn g" id="askBtn">Спросить наставника</button></div><div class="out" id="askOut" hidden></div></div>';
  const mentorTools = '<section class="box mentor-tools"><div class="mentor-tools-head"><span class="tools-mark">✦</span><div><h3>Инструменты урока</h3><p class="hint">Откройте сервис, чтобы продолжить практику</p></div></div><a class="mentor-tool" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="tool-logo chatgpt">✳</span><span><b>ChatGPT</b><small>Идеи, объяснения и черновики</small></span><span class="tool-arrow">↗</span></a><a class="mentor-tool" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="tool-logo claude">✳</span><span><b>Claude</b><small>Анализ и работа с большими текстами</small></span><span class="tool-arrow">↗</span></a><a class="mentor-tool" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer"><span class="tool-logo perplexity">◈</span><span><b>Perplexity</b><small>Поиск информации с источниками</small></span><span class="tool-arrow">↗</span></a><p class="tools-footnote">Это внешние сервисы. Доступность и условия зависят от их правил.</p></section>';
- const header = '<div class="les"><div class="na-lesson-meta">УРОВЕНЬ '+(Number((c.id.match(/^level(\\d+)$/)||[])[1]||1))+' <span>·</span> УРОК '+(i+1)+' ИЗ '+c.lessons.length+' <span>·</span> '+les.min+' МИН</div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
+ const header = '<div class="les"><div class="na-lesson-meta">УРОВЕНЬ '+(Number((c.id.match(/^level(\d+)$/)||[])[1]||1))+' <span>·</span> УРОК '+(i+1)+' ИЗ '+c.lessons.length+' <span>·</span> '+les.min+' МИН</div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
  const flow = les.lessonFlow ? '<div class="box"><b>План занятия · 60 минут</b><p class="hint">Вводная часть 2 мин · теория 10 мин · три задачи 24 мин · проект 16 мин · тест 8 мин. Время ориентировочное: переход дальше зависит от результата, а не от таймера.</p></div>' : '';
  const videoBlock = les.video ? '<div class="player"><video controls preload="metadata" playsinline src="'+esc(les.video)+'"></video></div>' : '<div class="na-lesson-cover" role="img" aria-label="Тематическая обложка урока"><span class="na-cover-orbit"></span><span class="na-cover-spark">✦</span><span class="na-cover-label">NEURA ACADEMY · МАТЕРИАЛ УРОКА</span><strong>Тема урока</strong></div>';
  const goals = '';
@@ -1758,7 +1759,7 @@ async function submitTask(){
   const smp = res ? null : await sampler();
   if (smp){
    try { res = await aiCheckRetry(smp, c, les, st, ans); res.mode = 'ai'; }
-   catch(e){ if (e && e.code === 'rate_limited'){ note.textContent = 'Наставник перегружен, попробуйте через минуту.'; btn.disabled = false; return; } res = null; }
+   catch(e){ if (e && e.code === 'rate_limited'){ note.textContent = 'Сейчас слишком много проверок с вашей сети: лимит обновится в начале следующего часа. Ответ сохранён, сдайте его позже.'; btn.disabled = false; return; } res = null; }
   }
   if (!res) res = guardCheck(les, ans, 0.24) || localCheck(tk, ans);
   else if (res.mode === 'guard') delete res.kind;
@@ -2012,6 +2013,8 @@ renderCat(); renderHome(); renderMyCourses(); route();
  async function refresh(keep){
   let got = false;
   try { const r = await fetch(API + '/school/me', {headers: hdr()}); if (r.ok){ ME = await r.json(); got = true; } } catch(e) {}
+  // 10.12: эти короткие курсы бесплатные (решение Сергея), даже если сервер ещё считает их платными
+  if (ME && ME.paid) ['photo','cartoon','freelance'].forEach(id => { delete ME.paid[id]; });
   if (got && !keep && sid && !ME.logged_in){ sid = ''; try { localStorage.removeItem('na2_tg'); } catch(e) {} }
   await loadContent();
   const b = $('loginBtn'); if (b) { const label=b.querySelector('.profile-label'), avatar=b.querySelector('.profile-avatar'); if(label) label.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; else b.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; if(avatar) avatar.textContent=ME.logged_in && ME.name ? ME.name.trim().charAt(0).toUpperCase() : 'У'; }
