@@ -1027,7 +1027,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
  <div class="dlg">
   <button class="x" id="dlgX" type="button" aria-label="Закрыть">×</button>
   <h3>Вход в школу</h3>
-  <p id="dlgText">Аккаунт не нужен: прогресс сохраняется в этом браузере. Чтобы получать новости и задавать вопросы, зарегистрируйтесь в нашем Telegram-боте.</p>
+  <p id="dlgText">Аккаунт не нужен: прогресс сохраняется в этом браузере. Чтобы покупки и доступ сохранялись на вашем аккаунте, войдите через Google.</p>
   <div class="col">
    <button class="btn" id="dlgGo" type="button">Продолжить обучение</button>
    <p class="hint" id="authOk" hidden></p><p class="hint" id="linkHint" hidden></p>
@@ -1865,7 +1865,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  $('loginBtn').onclick = () => {
   let S = {}; try { S = JSON.parse(localStorage.getItem('na2_state') || '{}'); } catch(e) {}
   let done = 0; for (const cid in (S.c || {})) for (const lid in S.c[cid]) if (S.c[cid][lid].passed) done++;
-  $('dlgText').textContent = (done ? 'В этом браузере уже сдано уроков: ' + done + '. ' : '') + 'Отдельный аккаунт не нужен: прогресс сохраняется в этом браузере. Чтобы получать новости и задавать вопросы, войдите через наш Telegram-бот.';
+  $('dlgText').textContent = (done ? 'В этом браузере уже сдано уроков: ' + done + '. ' : '') + 'Отдельный аккаунт не нужен: прогресс сохраняется в этом браузере. Чтобы покупки и доступ сохранялись на вашем аккаунте, войдите через Google.';
   $('dlgGo').textContent = done ? 'Продолжить обучение' : 'Начать первый урок';
   if (dlg.showModal) dlg.showModal(); else resume();
  };
@@ -1999,11 +1999,12 @@ renderCat(); renderHome(); renderMyCourses(); route();
  function mountTgWidget(){
   const gBtn = $('gBtn'), tgBtn = $('tgBtn'), tb = $('tgWidgetBox'), hint = $('linkHint'); if (!gBtn || !tgBtn || !tb) return;
   const li = !!ME.logged_in;
-  const needTg = !!ME.tg_widget && (!li || (li && !ME.linked_tg));
+  const needTg = !!ME.tg_widget && li && !ME.linked_tg; // вход через Telegram убран: Telegram только привязывают после входа через Google
   const needG = !!ME.google_client && (!li || (li && ME.linked_tg && !ME.linked_google));
   const custom = !!ME.tg_bot_id;
   tgBtn.hidden = !(needTg && custom); tb.hidden = !(needTg && !custom); gBtn.hidden = !needG;
-  const botA = $("tgLogin"); if (botA){ const alt = !!(needTg && custom); botA.textContent = alt ? "Или войти через бота ↗" : "Войти через Telegram ↗"; botA.classList.toggle("g", alt); }
+  const botA = $("tgLogin"); if (botA) botA.hidden = true;
+  { const t1 = tgBtn.querySelector("span"); if (t1) t1.textContent = "Привязать Telegram"; const t2 = gBtn.querySelector("span"); if (t2) t2.textContent = li ? "Привязать Google" : "Войти через Google"; }
   if (hint){
    hint.hidden = !(li && (needTg || needG));
    hint.textContent = li && needTg ? 'Привяжите Telegram, чтобы купленные курсы были доступны на этом аккаунте и не потерялись.' : (li && needG ? 'Можно привязать Google: вход станет быстрее, а курсы останутся на вашем аккаунте.' : '');
