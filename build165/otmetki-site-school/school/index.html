@@ -383,6 +383,12 @@ textarea.code{font:14px/1.5 ui-monospace,Consolas,monospace}
 .na-toast:before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 1px 0;border-radius:50%;background:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.65)}
 .na-toast[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.na-toast{transition:none}}
+.na-save-status{position:fixed;z-index:1100;top:88px;right:max(20px,env(safe-area-inset-right));display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid rgba(52,211,153,.28);border-radius:13px;background:rgba(13,27,27,.94);color:#d9fff0;box-shadow:0 12px 34px rgba(0,0,0,.32);font:700 12px/1.4 Manrope,system-ui,sans-serif;backdrop-filter:blur(16px);opacity:0;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.na-save-status.is-visible{opacity:1;transform:translateY(0)}
+.na-save-status>span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(52,211,153,.18);color:#6ee7b7;font-size:12px}
+.na-save-status[hidden]{display:none}
+@media(max-width:600px){.na-save-status{top:78px;right:12px;padding:9px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.na-save-status{transition:none}}
 
 </style>
 <style id="otmetki-premium-refresh">
@@ -424,6 +430,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 </head>
 <body>
 <div id="naToast" class="na-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+<div id="naSaveStatus" class="na-save-status" role="status" aria-live="polite" aria-atomic="true" hidden><span aria-hidden="true">✓</span> Прогресс обновлён</div>
 <div class="bgfx" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
 
@@ -707,6 +714,23 @@ function save(){
  try { localStorage.setItem('na2_state', JSON.stringify(S)); } catch(e) {}
  if (dbDoc){ clearTimeout(saveT); saveT = setTimeout(() => dbDoc.set({state: JSON.stringify(S), at: Date.now()}).catch(()=>{}), 600); }
 }
+/* Visual-only save feedback. Keep the original save() implementation untouched. */
+let schoolSaveStatusTimer = null;
+function showSchoolSaveStatus(){
+ const status = $('naSaveStatus'); if (!status) return;
+ status.hidden = false;
+ status.classList.remove('is-visible');
+ status.textContent = '✓ Прогресс обновлён';
+ requestAnimationFrame(() => status.classList.add('is-visible'));
+ clearTimeout(schoolSaveStatusTimer);
+ schoolSaveStatusTimer = setTimeout(() => {
+  status.classList.remove('is-visible');
+  setTimeout(() => { if (!status.classList.contains('is-visible')) status.hidden = true; }, 200);
+ }, 1800);
+}
+const saveWithVisualFeedback = save;
+save = function(){ saveWithVisualFeedback(); showSchoolSaveStatus(); };
+
 (async () => {
  try {
   if (!window.claude) return;
