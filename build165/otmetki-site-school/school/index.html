@@ -1119,7 +1119,8 @@ const ICO = {
 };
 function icoHTML(id){ const k = ICO[id] || ['#8b5cf6','#3b82f6','<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'];
  return {st:'--ac1:'+k[0]+';--ac2:'+k[1], ic:'<span class="cic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+k[2]+'</svg></span>'}; }
-function courseUnlocked(c){ const m=c.id.match(/^level([2-6])$/); if(!m) return true; const prev=DATA.find(x=>x.id==='level'+(+m[1]-1)); return !!prev && courseProg(prev)[0]===prev.lessons.length; }
+function levelMeta(c){ try { return typeof window.NA_courseMeta==='function' ? window.NA_courseMeta(c) : null; } catch(e){ return null; } }
+function courseUnlocked(c){ const m=c.id.match(/^level([2-6])$/); if(!m) return true; const mt=levelMeta(c); if(mt && mt.paid) return !!mt.owned; const prev=DATA.find(x=>x.id==='level'+(+m[1]-1)); return !!prev && courseProg(prev)[0]===prev.lessons.length; }
 function courseCard(c){
  const [d,t]=courseProg(c),k=icoHTML(c.id),mins=c.lessons.reduce((sum,l)=>sum+(l.min||0),0),can=courseUnlocked(c);
  const pill=typeof window.NA_pill==='function'?window.NA_pill(c,d,t):(can?'открыт':'закрыт');
@@ -1127,10 +1128,10 @@ function courseCard(c){
  const meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
  const owned=meta?!!meta.owned:(pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ'));
  const core=/^level[1-6]$/.test(c.id);
- const paid=!core&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
- const status=owned?'Куплен · доступ открыт':(paid?'Первый урок бесплатно':(d===t?'Завершён':(can?'Бесплатный курс':'Откроется после уровня '+(Number((c.id.match(/^level([2-6])$/)||[])[1]||1)-1))));
+ const paid=(!core||!!(meta&&meta.paid))&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
+ const status=owned?'Куплен · доступ открыт':(paid?(core?'Платный уровень':'Первый урок бесплатно'):(d===t?'Завершён':(can?'Бесплатный курс':'Откроется после уровня '+(Number((c.id.match(/^level([2-6])$/)||[])[1]||1)-1))));
  const priceLabel=paid?(owned?'В вашей библиотеке':'Платный курс'):'Бесплатно';
- const launch=can?'<button class="btn s" type="button" data-c="'+esc(c.id)+'">'+(d===t?'Повторить курс':(d?'Продолжить →':'Начать'))+'</button>':'<button class="btn s g" type="button" disabled>🔒 Уровень закрыт</button>';
+ const launch=(!can&&buy)?'':can?'<button class="btn s" type="button" data-c="'+esc(c.id)+'">'+(d===t?'Повторить курс':(d?'Продолжить →':'Начать'))+'</button>':'<button class="btn s g" type="button" disabled>🔒 Уровень закрыт</button>';
  const buyHtml=buy?'<div class="na-catalog-card-buy">'+buy+'</div>':'';
  const desc=c.result||c.tagline||'Практический курс Neura Academy.';
  return '<article class="c na-catalog-course" style="'+k.st+'" data-catalog-card data-title="'+esc((c.title+' '+(c.tagline||'')+' '+(c.result||'')+' '+(c.forWhom||'')).toLowerCase())+'" data-kind="'+(paid?'paid':'free')+'" data-owned="'+(owned?'1':'0')+'" data-started="'+(d>0?'1':'0')+'" data-completed="'+(d===t?'1':'0')+'">'+
@@ -1434,7 +1435,7 @@ function showSchoolToast(message){
  }, 4200);
 }
 function go(cid, lid){
- const c = DATA.find(x => x.id === cid); if (!c) return; if (!S.author && !courseUnlocked(c)){ showSchoolToast('Сначала завершите предыдущий уровень. Переходы в полной программе открываются последовательно.'); return; }
+ const c = DATA.find(x => x.id === cid); if (!c) return; if (!S.author && !courseUnlocked(c)){ (function(){ const mt=levelMeta(c); showSchoolToast(mt && mt.paid ? 'Этот уровень платный. Нажмите «Разблокировать уровень» в каталоге.' : 'Сначала завершите предыдущий уровень. Переходы в полной программе открываются последовательно.'); })(); return; }
  let i = lid ? c.lessons.findIndex(l => l.id === lid) : -1;
  if (i < 0){ i = c.lessons.findIndex(l => !L(c.id, l.id).passed); if (i < 0) i = c.lessons.length - 1; }
  while (i > 0 && !unlocked(c, i)) i--;
@@ -1978,9 +1979,9 @@ renderCat(); renderHome(); renderMyCourses(); route();
  window.NA_pill = (c, d, t) => { if (d === t) return 'пройден ✓'; if (!isPaid(c) && !hasLocked(c)) return 'открыт · бесплатно'; if (owns(c) && !hasLocked(c)) return 'куплен · открыт'; return '1-й урок бесплатно · ' + esc((ME.paid[c.id] || {}).price_text || 'платный'); };
  window.NA_buyBtn = c => { const p = ME.paid[c.id]; if (!p && !hasLocked(c)) return '';
   if (ME.logged_in && owns(c)) return '<button class="btn" type="button" onclick="NA_reload()">Обновить доступ</button>';
-  return '<a class="btn" href="' + esc((p && p.buy_url) || 'https://t.me/otmetki_app_bot?start=buy_' + c.id) + '" target="_blank" rel="noopener">Купить курс' + (p ? ' · ' + esc(p.price_text) : '') + ' ↗</a>' +
-   (ME.logged_in ? '' : '<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Telegram</button>'); };
- window.NA_buyHTML = c => { if (!hasLocked(c)) return '';
+  return '<a class="btn" href="' + esc((p && p.buy_url) || 'https://t.me/otmetki_app_bot?start=buy_' + c.id) + '" target="_blank" rel="noopener">' + (/^level[2-6]$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс') + (p ? ' · ' + esc(p.price_text) : '') + ' ↗</a>' +
+   (ME.logged_in ? '' : '<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Google</button>'); };
+ window.NA_buyHTML = c => { if (!hasLocked(c) && !(/^level[2-6]$/.test(c.id) && isPaid(c) && !owns(c))) return '';
   return '<div class="buybox"><b>🔒 Уроки 2–' + c.lessons.length + ' после покупки</b><p class="m">Оплата в Telegram через Tribute. После оплаты бот пришлёт доступ и ссылку в закрытый чат курса.</p>' + window.NA_buyBtn(c) + '</div>'; };
  const st = document.createElement('style');
  st.textContent = '.buybox{margin:14px 0;padding:14px;border-radius:14px;border:1px solid rgba(167,139,250,.35);background:rgba(139,92,246,.1);display:flex;flex-direction:column;gap:8px}.buybox .btn{justify-content:center}.win .btn+.btn{margin-left:8px}';
