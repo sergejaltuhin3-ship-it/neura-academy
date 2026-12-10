@@ -1062,7 +1062,8 @@ function renderHome(){
  $('homeAvailableCourses').textContent=available.length;
  const active=allLessons.filter(x=>!x.state.passed&&((x.state.att||[]).length||x.state.quiz>0||(x.state.pr?.att||[]).length||String(x.state.pr?.draft||'').trim().length>0));
  $('homeActiveTasks').textContent=active.length;
- const recent=allLessons.filter(x=>x.state.passed).sort((a,b)=>(Number(b.state.passedAt)||0)-(Number(a.state.passedAt)||0)).slice(0,4);
+ const lastSeen=x=>Math.max(Number(x.state.passedAt)||0,Number(x.state.att?.[x.state.att.length-1]?.t)||0,Number(x.state.pr?.att?.[x.state.pr.att.length-1]?.t)||0);
+ const recent=allLessons.filter(x=>x.state.passed).sort((a,b)=>lastSeen(b)-lastSeen(a)).slice(0,4);
  $('homeRecentLessons').innerHTML=recent.length?recent.map(x=>'<div class="na-home-row"><span>'+esc(x.lesson.title)+'</span><small>'+esc(x.course.title)+'</small></div>').join(''):'<div class="na-home-empty">Вы ещё не завершили уроки. После первой сдачи здесь появится история.</div>';
  const levels=core.filter(c=>courseProg(c)[0]===c.lessons.length).length;
  const badges=[['✦','Первый шаг',done>=1],['⚡','Вошли в ритм',done>=5],['◈','Практик',done>=10],['🏆','Первый уровень',levels>=1],['🚀','Мастер практики',done>=50],['👑','Выпускник',done>=165]];
