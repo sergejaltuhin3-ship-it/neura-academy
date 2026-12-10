@@ -1252,6 +1252,8 @@ $('lvl').addEventListener('click', e => { const b = e.target.closest('[data-g]')
 $('grid').addEventListener('click', e => { const d=e.target.closest('[data-open-course]'); if(d){openCourseDetail(d.dataset.openCourse);return;} const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
 let catalogFilter='all';
 function renderCatalogCards(){
+ const paths=document.querySelector('.na-learning-paths');
+ if(paths)paths.hidden=catalogFilter!=='all';
  const grid=$('catalogGrid');if(!grid)return;
  const q=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('ru');
  let visible=0;
