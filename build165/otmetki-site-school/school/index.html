@@ -505,8 +505,8 @@ footer{display:none!important}
 #study .na-lesson-progress li.done{color:#b7f7d5}
 #study .na-lesson-progress li.done:before{content:'✓'}
 #study .na-lesson-material{margin:12px 0}
-#study .na-lesson-material .player{margin:0;min-width:0}
-#study .na-lesson-material video{display:block;width:100%;max-width:100%;max-height:440px;aspect-ratio:16/9;background:#050509;border-radius:18px}
+#study .na-lesson-material .player{margin:0 auto;min-width:0;min-height:0;aspect-ratio:auto;max-width:980px;background:none;border:0;box-shadow:none;overflow:visible}
+#study .na-lesson-material video{display:block;width:100%;max-width:100%;max-height:none;height:auto;aspect-ratio:16/9;object-fit:contain;background:#050509;border-radius:18px}
 #study .na-lesson-cover{min-height:112px;max-height:140px;padding:14px 20px;border-radius:16px}
 #study .na-lesson-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px;margin:14px 0 10px}
 #study .na-lesson-step{min-width:0;min-height:52px;padding:8px 9px}
@@ -1608,7 +1608,7 @@ function renderStudy(){
   const stateLabel = tb[0] === activePane ? 'Сейчас' : (tb[0] === 'quiz' && qOk ? 'Пройдено' : (tb[0] === 'result' && st.passed ? 'Готово' : 'Перейти'));
   return '<button class="tabbtn na-lesson-step' + (tb[0] === activePane ? ' on' : '') + '" data-pane="' + tb[0] + '"><span>' + (labels[tb[0]] || tb[1]) + '</span><small>' + stateLabel + '</small></button>';
  }).join('');
- const lessonMain = '<main class="lesson-main na-lesson-main"><div class="na-lesson-hero"><button type="button" class="na-program-toggle" id="naProgramToggle" aria-expanded="false" aria-controls="naProgramPanel">☰ Программа обучения</button>'+header+courseProgress+progressCard+'</div><div class="na-lesson-material">'+videoBlock+'</div>'+flow+'<nav class="na-lesson-steps" aria-label="Этапы урока">'+stepTabs+'</nav>'+tabwrap+mentorPanel+'<div class="na-lesson-bottom">'+nextAction+'<span>'+(st.passed?'Отличная работа — урок завершён.':(qOk?'Тест пройден. Остался практический ответ.':'Пройдите материал и проверьте себя в тесте.'))+'</span></div></main>';
+ const lessonMain = '<main class="lesson-main na-lesson-main"><div class="na-lesson-hero"><button type="button" class="na-program-toggle" id="naProgramToggle" aria-expanded="false" aria-controls="naProgramPanel">☰ Программа обучения</button>'+header+(les.video ? '<div class="na-lesson-material">'+videoBlock+'</div>' : '')+courseProgress+progressCard+'</div>'+(les.video ? '' : '<div class="na-lesson-material">'+videoBlock+'</div>')+flow+'<nav class="na-lesson-steps" aria-label="Этапы урока">'+stepTabs+'</nav>'+tabwrap+mentorPanel+'<div class="na-lesson-bottom">'+nextAction+'<span>'+(st.passed?'Отличная работа — урок завершён.':(qOk?'Тест пройден. Остался практический ответ.':'Пройдите материал и проверьте себя в тесте.'))+'</span></div></main>';
  $('study').innerHTML = '<div class="ws lesson-layout na-lesson-v2">'+side.replace('<aside class="side">','<aside class="side" id="naProgramPanel"><button type="button" class="na-program-close" id="naProgramClose">Закрыть программу ✕</button>')+'<button type="button" class="na-program-backdrop" id="naProgramBackdrop" aria-label="Закрыть программу"></button>'+lessonMain+'</div>';
  $('study').classList.add('on','na-lesson-v2-active');
 
