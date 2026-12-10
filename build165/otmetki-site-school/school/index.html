@@ -742,8 +742,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <div class="lvl rv d2" id="lvl" role="tablist" aria-label="Цели"></div>
   <div id="gInfo" class="ginfo"></div>
   <ol class="path" id="grid"></ol>
-  <div class="allwrap"><button class="btn g s" id="allBtn" type="button">Показать все курсы в учебных маршрутах</button></div>
-  <div class="grid" id="allGrid" hidden style="margin-top:18px"></div>
+
   </details>
  </div>
 </section>
@@ -1154,29 +1153,43 @@ function renderCat(){
   if (Array.isArray(step)) return '<li class="'+(step.some(isDone)?'done':'')+'"><div class="alt"><div class="alth">Один навык на выбор</div>'+step.map(cardFor).join('')+'</div></li>';
   return '<li class="'+(isDone(step)?'done':'')+'">'+cardFor(step)+'</li>';
  }).join('');
- $('allGrid').innerHTML = DATA.map(courseCard).join('');
+ // Каталог строится напрямую из DATA; отдельный второй список уровней не создаём.
  renderCatalogCards();
 }
 $('lvl').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; grp = b.dataset.g; try { localStorage.setItem('na2_group', grp); } catch(e) {} renderCat(); });
 $('grid').addEventListener('click', e => { const d=e.target.closest('[data-open-course]'); if(d){openCourseDetail(d.dataset.openCourse);return;} const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
-$('allGrid').addEventListener('click', e => { const d=e.target.closest('[data-open-course]'); if(d){openCourseDetail(d.dataset.openCourse);return;} const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
 let catalogFilter='all';
 function renderCatalogCards(){
  const grid=$('catalogGrid');if(!grid)return;
  const q=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('ru');
- const cards=[...$('allGrid').querySelectorAll('[data-catalog-card]')];
  let visible=0;
- cards.forEach(card=>{
-  const matchText=!q||card.dataset.title.includes(q);
-  const key=catalogFilter;
-  const matchFilter=key==='all'||(key==='free'&&card.dataset.kind==='free')||(key==='paid'&&card.dataset.kind==='paid')||(key==='owned'&&card.dataset.owned==='1')||(key==='started'&&card.dataset.started==='1'&&card.dataset.completed!=='1')||(key==='completed'&&card.dataset.completed==='1');
-  card.hidden=!(matchText&&matchFilter);
-  if(!card.hidden)visible++;
- });
- // Применяем один и тот же фильтр к каталогу и развёрнутому блоку «Полная программа».
- // allGrid остаётся источником карточек, поэтому при смене фильтра можно пересчитать весь список.
  grid.innerHTML='';
- cards.forEach(card=>{if(!card.hidden)grid.appendChild(card.cloneNode(true));});
+ DATA.forEach(c=>{
+  const [done,total]=courseProg(c);
+  const core=/^level[1-6]$/.test(c.id);
+  const meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
+  const pill=typeof window.NA_pill==='function'?window.NA_pill(c,done,total):'';
+  const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
+  const owned=meta?!!meta.owned:(pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ'));
+  // Шесть уровней основной программы бесплатны и не попадают в фильтр платных.
+  const paid=!core&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
+  const completed=total>0&&done===total;
+  const started=done>0&&!completed;
+  const haystack=(c.title+' '+(c.tagline||'')+' '+(c.result||'')+' '+(c.forWhom||'')).toLocaleLowerCase('ru');
+  const matchText=!q||haystack.includes(q);
+  const matchFilter=catalogFilter==='all'||
+   (catalogFilter==='free'&&!paid)||
+   (catalogFilter==='paid'&&paid)||
+   (catalogFilter==='owned'&&owned)||
+   (catalogFilter==='started'&&started)||
+   (catalogFilter==='completed'&&completed);
+  if(!matchText||!matchFilter)return;
+  const template=document.createElement('template');
+  template.innerHTML=courseCard(c).trim();
+  const card=template.content.firstElementChild;
+  if(card)grid.appendChild(card);
+  visible++;
+ });
  $('catalogEmpty').hidden=visible>0;
  $('catalogResultCount').textContent=visible+' '+(visible===1?'курс':visible>=2&&visible<=4?'курса':'курсов');
  document.querySelectorAll('[data-catalog-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.catalogFilter===catalogFilter)));
@@ -1184,7 +1197,7 @@ function renderCatalogCards(){
 $('catalogSearch')?.addEventListener('input',renderCatalogCards);
 $('catalogFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-catalog-filter]');if(!b)return;catalogFilter=b.dataset.catalogFilter;renderCatalogCards();});
 $('catalogGrid')?.addEventListener('click',e=>{const d=e.target.closest('[data-open-course]');if(d){e.stopPropagation();openCourseDetail(d.dataset.openCourse);return;}const b=e.target.closest('[data-c]');if(b){e.stopPropagation();go(b.dataset.c);}});
-$('allBtn').onclick = () => { const h = $('allGrid').hidden = !$('allGrid').hidden; $('allBtn').textContent = h ? 'Показать все открытые курсы' : 'Скрыть список курсов'; };
+// Каталог уровней отображается в одном месте — в catalogGrid.
 $('heroGo').onclick = () => go('level1');
 $('homeContinueBtn').onclick = e => { const b=e.currentTarget; go(b.dataset.course||'level1',b.dataset.lesson||null); };
 document.getElementById('naViewport').addEventListener('click',e=>{const b=e.target.closest('[data-my-course]');if(b){go(b.dataset.myCourse);}});
