@@ -529,6 +529,59 @@ footer{display:none!important}
 #study .na-lesson-mentor .mentor-quick-actions{display:grid;grid-template-columns:1fr 1fr}
 @media(max-width:1180px){#study .na-lesson-v2{grid-template-columns:220px minmax(0,1fr)}#study .na-lesson-rail{grid-column:2;position:static;grid-template-columns:1fr}#study .na-lesson-v2>.side{grid-row:1/3}}
 @media(max-width:760px){#study.na-lesson-v2-active{padding-left:12px;padding-right:12px}#study .na-lesson-v2{grid-template-columns:minmax(0,1fr);gap:14px}#study .na-lesson-v2>.side{position:static;max-height:none;grid-row:auto}#study .na-lesson-v2>.side ol{max-height:190px}#study .na-lesson-main{grid-row:2}#study .na-lesson-rail{grid-column:1;grid-row:3;position:static}#study .na-lesson-hero{padding:19px;border-radius:20px}#study .na-lesson-hero .lesson-heading-row{align-items:flex-start;flex-direction:column;gap:4px}#study .na-lesson-cover{min-height:220px;padding:22px}#study .na-cover-orbit{right:-60px;width:190px;height:190px}#study .na-cover-spark{right:25px;font-size:54px}#study .na-lesson-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#study .na-lesson-bottom{padding:14px}#study .na-lesson-next{width:100%}}
+
+/* l1001 follow-up: two-column workspace, compact lesson header and in-flow mentor. */
+#study .na-lesson-v2{display:grid;grid-template-columns:minmax(205px,235px) minmax(0,1fr);gap:22px;align-items:start}
+#study .na-lesson-v2>.side{position:sticky;top:94px;max-height:calc(100vh - 112px);overflow:auto;scrollbar-width:thin}
+#study .na-lesson-main{min-width:0}
+#study .na-lesson-hero{padding:clamp(18px,2.5vw,28px);border:1px solid rgba(167,139,250,.24);border-radius:22px;background:radial-gradient(ellipse at 92% 0%,rgba(99,102,241,.17),transparent 48%),linear-gradient(145deg,rgba(23,22,42,.96),rgba(12,13,24,.96))}
+#study .na-lesson-meta{font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9adff}
+#study .na-lesson-meta span{padding:0 5px;color:var(--mut)}
+#study .na-lesson-hero .les h2{font:600 clamp(24px,2.7vw,35px)/1.16 var(--hf);letter-spacing:-.035em;margin:12px 0 8px}
+#study .na-lesson-hero .goal{color:#c2c2d4;font-size:14px;line-height:1.6;margin:0}
+#study .na-lesson-course-progress{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin-top:18px}
+#study .na-lesson-course-progress div{display:grid;gap:2px}
+#study .na-lesson-course-progress span{color:var(--mut);font-size:11px}
+#study .na-lesson-course-progress b{font-size:12px}
+#study .na-lesson-course-progress>strong{font:600 18px var(--hf);color:#c4b5fd}
+#study .na-lesson-course-progress>i{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
+#study .na-lesson-course-progress>i em{display:block;height:100%;border-radius:9px;background:var(--grad)}
+#study .na-lesson-progress{margin:14px 0 0;padding:12px 14px}
+#study .na-lesson-progress ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 0;padding:0;list-style:none}
+#study .na-lesson-progress li{font-size:10px;line-height:1.35;color:var(--mut);padding-left:14px;position:relative}
+#study .na-lesson-progress li:before{content:'○';position:absolute;left:0}
+#study .na-lesson-progress li.done{color:#b7f7d5}
+#study .na-lesson-progress li.done:before{content:'✓'}
+#study .na-lesson-material{margin:12px 0}
+#study .na-lesson-material .player{margin:0}
+#study .na-lesson-material video{display:block;width:100%;max-height:440px;aspect-ratio:16/9;background:#050509;border-radius:18px}
+#study .na-lesson-cover{position:relative;isolation:isolate;overflow:hidden;min-height:112px;max-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;padding:16px 22px;border:1px solid rgba(167,139,250,.22);border-radius:16px;background:radial-gradient(circle at 82% 40%,rgba(34,211,238,.13),transparent 24%),linear-gradient(115deg,#17152b,#0b1020 72%)}
+#study .na-cover-orbit{position:absolute;z-index:-1;width:130px;height:130px;right:7%;top:50%;transform:translateY(-50%);border:1px solid rgba(167,139,250,.3);border-radius:50%;box-shadow:0 0 0 16px rgba(139,92,246,.04),0 0 0 32px rgba(34,211,238,.03)}
+#study .na-cover-spark{position:absolute;right:calc(7% + 48px);top:calc(50% - 26px);font-size:38px;color:#c4b5fd}
+#study .na-cover-label{font-size:9px;letter-spacing:.14em;color:#a5a1d9;font-weight:800}
+#study .na-lesson-cover strong{font:600 19px/1.2 var(--hf);max-width:440px}
+#study .na-lesson-cover small{font-size:10px;color:#b4b5ca}
+#study .na-lesson-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:18px 0 12px}
+#study .na-lesson-step{min-height:58px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;padding:9px 11px;border:1px solid var(--line2);border-radius:13px;background:var(--glass);color:var(--mut);cursor:pointer}
+#study .na-lesson-step.on{background:linear-gradient(135deg,rgba(139,92,246,.24),rgba(59,130,246,.13));border-color:rgba(167,139,250,.55);color:var(--ink)}
+#study .na-lesson-step span{font-weight:800;font-size:13px}
+#study .na-lesson-step small{font-size:10px;color:var(--dim)}
+#study .na-lesson-v2 .tabnav{display:none}
+#study .na-lesson-v2 .tabwrap{margin-top:0}
+#study .na-lesson-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;padding:16px;border:1px solid rgba(167,139,250,.24);border-radius:16px;background:linear-gradient(110deg,rgba(139,92,246,.13),rgba(59,130,246,.07))}
+#study .na-lesson-next{min-width:210px;justify-content:center;font-weight:800}
+#study .na-lesson-bottom>span{font-size:12px;color:var(--mut)}
+#study .na-lesson-mentor{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:rgba(14,14,24,.76);overflow:hidden}
+#study .na-lesson-mentor>summary{display:flex;align-items:center;gap:10px;padding:13px 15px;cursor:pointer;list-style:none}
+#study .na-lesson-mentor>summary::-webkit-details-marker{display:none}
+#study .na-lesson-mentor>summary b{font-size:13px}
+#study .na-lesson-mentor>summary .na-mentor-hint{font-size:11px;color:var(--mut);margin-left:auto}
+#study .na-lesson-mentor>summary>i{font-style:normal;color:var(--v2);font-size:18px}
+#study .na-lesson-mentor[open]>summary>i{transform:rotate(45deg)}
+#study .na-lesson-mentor>.mentor,#study .na-lesson-mentor>.mentor-tools{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+#study .na-lesson-mentor .mentor-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){#study .na-lesson-v2{grid-template-columns:205px minmax(0,1fr);gap:14px}#study .na-lesson-v2>.side{top:86px}}
+@media(max-width:680px){#study.na-lesson-v2-active{padding-left:12px;padding-right:12px}#study .na-lesson-v2{grid-template-columns:minmax(0,1fr)}#study .na-lesson-v2>.side{position:static;max-height:none}#study .na-lesson-progress ul{grid-template-columns:repeat(2,minmax(0,1fr))}#study .na-lesson-hero{padding:17px}#study .na-lesson-cover{min-height:112px;padding:13px 16px}#study .na-cover-orbit{right:-35px}#study .na-cover-spark{right:24px}#study .na-lesson-steps{grid-template-columns:repeat(2,minmax(0,1fr))}#study .na-lesson-next{width:100%}}
 </style>
 <style id="otmetki-premium-refresh">
 
@@ -1498,24 +1551,24 @@ function renderStudy(){
  const tabwrap = '<div class="tabwrap">'+tabs.map((tb)=>'<section class="tabpane'+(tb[0]===activePane?' show':'')+'" data-pane="'+tb[0]+'">'+panes[tb[0]]+'</section>').join('')+'</div>';
  const mentor = '<div class="box ask mentor"><div class="mentor-h"><div class="mentor-av">🧑‍🏫</div><div><h3>Наставник Артём</h3><p class="hint" style="margin:2px 0 0">Застряли или что-то непонятно в уроке? Спросите своими словами — помогу разобраться.</p></div></div><div class="mentor-quick-title">Быстрые запросы</div><div class="mentor-quick-actions"><button type="button" class="mentor-quick" data-mentor-mode="simple">Объясни проще</button><button type="button" class="mentor-quick" data-mentor-mode="examples">Приведи примеры</button><button type="button" class="mentor-quick" data-mentor-mode="task">Помоги с заданием</button><button type="button" class="mentor-quick" data-mentor-mode="check">Проверь ответ</button></div><textarea id="askIn" style="min-height:80px" placeholder="Например: не понимаю, чем промпт отличается от обычного вопроса"></textarea><div class="row"><button class="btn g" id="askBtn">Спросить наставника</button></div><div class="out" id="askOut" hidden></div></div>';
  const mentorTools = '<section class="box mentor-tools"><div class="mentor-tools-head"><span class="tools-mark">✦</span><div><h3>Инструменты урока</h3><p class="hint">Откройте сервис, чтобы продолжить практику</p></div></div><a class="mentor-tool" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="tool-logo chatgpt">✳</span><span><b>ChatGPT</b><small>Идеи, объяснения и черновики</small></span><span class="tool-arrow">↗</span></a><a class="mentor-tool" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="tool-logo claude">✳</span><span><b>Claude</b><small>Анализ и работа с большими текстами</small></span><span class="tool-arrow">↗</span></a><a class="mentor-tool" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer"><span class="tool-logo perplexity">◈</span><span><b>Perplexity</b><small>Поиск информации с источниками</small></span><span class="tool-arrow">↗</span></a><p class="tools-footnote">Это внешние сервисы. Доступность и условия зависят от их правил.</p></section>';
- const header = '<div class="les"><div class="lesson-crumb">Школа <span>›</span> '+esc(c.title)+' <span>›</span> Урок '+(i+1)+'</div><div class="lesson-heading-row"><div class="m hint">Урок '+(i+1)+' из '+c.lessons.length+' · около '+les.min+' минут</div><span class="lesson-duration">◷ '+les.min+' минут</span></div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
+ const header = '<div class="les"><div class="na-lesson-meta">УРОВЕНЬ '+(Number((c.id.match(/^level(\\d+)$/)||[])[1]||1))+' <span>·</span> УРОК '+(i+1)+' ИЗ '+c.lessons.length+' <span>·</span> '+les.min+' МИН</div><h2>'+esc(les.title)+'</h2><p class="goal">'+esc(les.goal)+'</p></div>';
  const flow = les.lessonFlow ? '<div class="box"><b>План занятия · 60 минут</b><p class="hint">Вводная часть 2 мин · теория 10 мин · три задачи 24 мин · проект 16 мин · тест 8 мин. Время ориентировочное: переход дальше зависит от результата, а не от таймера.</p></div>' : '';
- const videoBlock = les.video ? '<div class="player"><video controls preload="metadata" playsinline src="'+esc(les.video)+'"></video></div>' : '<div class="na-lesson-cover" role="img" aria-label="Тематическая обложка урока"><span class="na-cover-orbit"></span><span class="na-cover-spark">✦</span><span class="na-cover-label">NEURA ACADEMY · МАТЕРИАЛ УРОКА</span><strong>Разберём тему<br>на практике</strong><small>Теория, примеры и пошаговое объяснение — ниже</small></div>';
- const goals = '<div class="lesson-goals na-lesson-goals"><article class="glass"><span class="na-icon">◎</span><div><b>Цель урока</b><p>'+esc(les.goal)+'</p></div></article></div>';
+ const videoBlock = les.video ? '<div class="player"><video controls preload="metadata" playsinline src="'+esc(les.video)+'"></video></div>' : '<div class="na-lesson-cover" role="img" aria-label="Тематическая обложка урока"><span class="na-cover-orbit"></span><span class="na-cover-spark">✦</span><span class="na-cover-label">NEURA ACADEMY · МАТЕРИАЛ УРОКА</span><strong>Тема урока</strong></div>';
+ const goals = '';
  const lessonPercent = Math.round(((st.audioDone?1:0)+(st.quiz>=2?1:0)+(st.grade>=4?1:0)+(st.passed?1:0))/4*100);
- const progressCard = '<section class="lesson-progress glass"><div class="progress-head"><b>Прогресс урока</b><strong>'+lessonPercent+'%</strong></div><div class="progress-track"><i style="width:'+lessonPercent+'%"></i></div><ul><li class="'+(st.audioDone?'done':'')+'">Объяснение прослушано</li><li class="'+(st.quiz>=2?'done':'')+'">Тест пройден</li><li class="'+(st.grade>=4?'done':'')+'">Задание оценено</li><li class="'+(st.passed?'done':'')+'">Урок завершён</li></ul></section>';
+ const progressCard = '<section class="lesson-progress glass na-lesson-progress"><div class="progress-head"><b>Прогресс урока</b><strong>'+lessonPercent+'%</strong></div><div class="progress-track"><i style="width:'+lessonPercent+'%"></i></div><ul><li class="'+(st.audioDone?'done':'')+'">Объяснение прослушано</li><li class="'+(st.quiz>=2?'done':'')+'">Тест пройден</li><li class="'+(st.grade>=4?'done':'')+'">Задание оценено</li><li class="'+(st.passed?'done':'')+'">Урок завершён</li></ul></section>';
  const courseProgress = '<div class="na-lesson-course-progress"><div><span>Прогресс курса</span><b>'+d+' из '+t+' уроков сдано</b></div><strong>'+Math.round(d/(t||1)*100)+'%</strong><i><em style="width:'+Math.round(d/(t||1)*100)+'%"></em></i></div>';
- const mentorPanel = '<details class="na-lesson-mentor"><summary><span class="mentor-av">🧑‍🏫</span><span><b>Спросить наставника Артёма</b><small>Объяснение, примеры и помощь по уроку</small></span><i>＋</i></summary>'+mentor+mentorTools+'</details>';
+ const mentorPanel = '<details class="na-lesson-mentor"><summary><span class="mentor-av">🧑‍🏫</span><b>Спросить наставника Артёма</b><span class="na-mentor-hint">Открыть помощь</span><i>＋</i></summary>'+mentor+mentorTools+'</details>';
  const isFirstLesson = c.id === 'level1' && les.id === 'l1001';
  if (isFirstLesson) {
-  const nextAction = st.passed ? (nx ? '<button type="button" class="btn na-lesson-next" data-go="'+nx.id+'">Следующий урок <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="result">Посмотреть результат <span>→</span></button>') : (qOk ? '<button type="button" class="btn na-lesson-next tabbtn" data-pane="task">Перейти к заданию <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="quiz">Проверить знания · тест <span>→</span></button>');
+  const nextAction = st.passed ? (nx ? '<button type="button" class="btn na-lesson-next" data-go="'+nx.id+'">Продолжить <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="result">Продолжить <span>→</span></button>') : (qOk ? '<button type="button" class="btn na-lesson-next tabbtn" data-pane="task">Продолжить <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="quiz">Продолжить <span>→</span></button>');
   const stepTabs = tabs.map(tb => {
    const labels = {theory:'Изучить', practice:'Практика', task:'Задание', quiz:'Тест', result:'Результат'};
    const stateLabel = tb[0] === activePane ? 'Сейчас' : (tb[0] === 'quiz' && qOk ? 'Пройдено' : (tb[0] === 'result' && st.passed ? 'Готово' : 'Перейти'));
    return '<button class="tabbtn na-lesson-step' + (tb[0] === activePane ? ' on' : '') + '" data-pane="' + tb[0] + '"><span>' + (labels[tb[0]] || tb[1]) + '</span><small>' + stateLabel + '</small></button>';
   }).join('');
-  const lessonMain = '<main class="lesson-main na-lesson-main"><div class="na-lesson-hero"><div class="na-lesson-hero-top"><span>УРОВЕНЬ '+(Number((c.id.match(/^level(\\d+)$/)||[])[1]||1))+'</span><span>УРОК '+(i+1)+' ИЗ '+t+'</span></div>'+header+courseProgress+'<div class="na-lesson-hero-progress"><span>Выполнение урока</span><b>'+lessonPercent+'%</b><i><em style="width:'+lessonPercent+'%"></em></i></div></div><div class="na-lesson-material">'+videoBlock+'</div>'+goals+flow+'<nav class="na-lesson-steps" aria-label="Этапы урока">'+stepTabs+'</nav>'+tabwrap+'<div class="na-lesson-bottom">'+nextAction+'<span>'+(st.passed?'Отличная работа — урок завершён.':(qOk?'Тест пройден. Остался практический ответ.':'Пройдите материал и проверьте себя в тесте.'))+'</span></div></main>';
-  $('study').innerHTML = '<div class="ws lesson-layout na-lesson-v2">'+side+lessonMain+'<aside class="na-lesson-rail">'+progressCard+mentorPanel+'</aside></div>';
+  const lessonMain = '<main class="lesson-main na-lesson-main"><div class="na-lesson-hero">'+header+courseProgress+progressCard+'</div><div class="na-lesson-material">'+videoBlock+'</div>'+flow+'<nav class="na-lesson-steps" aria-label="Этапы урока">'+stepTabs+'</nav>'+tabwrap+mentorPanel+'<div class="na-lesson-bottom">'+nextAction+'<span>'+(st.passed?'Отличная работа — урок завершён.':(qOk?'Тест пройден. Остался практический ответ.':'Пройдите материал и проверьте себя в тесте.'))+'</span></div></main>';
+  $('study').innerHTML = '<div class="ws lesson-layout na-lesson-v2">'+side+lessonMain+'</div>';
   $('study').classList.add('on','na-lesson-v2-active');
  } else {
   const outline = '<div class="lesson-outline glass"><h3>В этом уроке</h3><ol><li class="active">Введение · видео</li><li>Теория: основные понятия</li><li>Как это работает</li><li>Примеры из жизни</li>'+(les.practice?'<li>Практика: первые запросы</li>':'')+'<li>Практические задания</li><li>Тест и результат</li></ol></div>';
