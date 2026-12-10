@@ -1342,7 +1342,8 @@ function renderCourseDetail(){
  const moduleHtml=modules.length?modules.map(m=>'<div class="na-course-detail-module"><b>'+esc(m.title)+'</b><small>'+m.lessonIds.length+' уроков</small></div>').join(''):'';
  const features=['Видеоматериалы и объяснение темы','Пошаговая практика по теме урока','Тест для проверки понимания','Практическое задание и критерии проверки','Прогресс и результаты в личном кабинете'];
  const paymentInfo=owned?'Доступ к курсу открыт. Прогресс сохраняется в вашем учебном кабинете.':paid?'После оплаты вернитесь на эту страницу и нажмите «Обновить доступ» — курс откроется в вашем профиле.':'Для бесплатного курса оплата не требуется. Прогресс сохраняется в вашем учебном кабинете.';
- const accessLabel=owned?'Доступ открыт':paid?'1-й урок бесплатно, далее после оплаты':locked?'Доступ откроется после предыдущего уровня':'Бесплатный доступ';
+ const isLvl=/^level[2-6]$/.test(c.id);
+ const accessLabel=owned?'Доступ открыт':paid?(isLvl?'Платный уровень: откроется после покупки':'1-й урок бесплатно, далее после оплаты'):locked?'Доступ откроется после предыдущего уровня':'Бесплатный доступ';
  root.innerHTML='<div class="na-course-detail-hero"><span class="home-kicker">NEURA ACADEMY · КУРС</span><h1 id="naCourseDetailTitle">'+esc(c.title)+'</h1><p class="na-course-detail-lead">'+esc(c.tagline||c.result||'Практический курс Neura Academy.')+'</p><div class="na-course-detail-meta"><span>'+total+' уроков</span><span>Пройдено: '+done+' из '+total+'</span><span>'+accessLabel+'</span></div></div>'+
  '<div class="na-course-detail-layout"><div>'+
  '<section class="na-course-detail-panel"><h2>О курсе</h2><p>'+esc(c.forWhom||'Курс Neura Academy для практического освоения темы.')+'</p><p><b>Результат обучения:</b> '+esc(c.result||'Практический результат по итогам уроков курса.')+'</p></section>'+
@@ -1387,7 +1388,7 @@ function renderCatalogCards(){
   const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
   const owned=meta?!!meta.owned:(pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ'));
   // Шесть уровней основной программы бесплатны и не попадают в фильтр платных.
-  const paid=!core&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
+  const paid=(!core||!!(meta&&meta.paid))&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
   const completed=total>0&&done===total;
   const started=done>0&&!completed;
   const haystack=(c.title+' '+(c.tagline||'')+' '+(c.result||'')+' '+(c.forWhom||'')).toLocaleLowerCase('ru');
@@ -1435,7 +1436,7 @@ function showSchoolToast(message){
  }, 4200);
 }
 function go(cid, lid){
- const c = DATA.find(x => x.id === cid); if (!c) return; if (!S.author && !courseUnlocked(c)){ (function(){ const mt=levelMeta(c); showSchoolToast(mt && mt.paid ? 'Этот уровень платный. Нажмите «Разблокировать уровень» в каталоге.' : 'Сначала завершите предыдущий уровень. Переходы в полной программе открываются последовательно.'); })(); return; }
+ const c = DATA.find(x => x.id === cid); if (!c) return; if (!S.author && !courseUnlocked(c)){ (function(){ const mt=levelMeta(c); if (mt && mt.paid && typeof openCourseDetail==='function') openCourseDetail(c.id); else showSchoolToast('Сначала завершите предыдущий уровень. Переходы в полной программе открываются последовательно.'); })(); return; }
  let i = lid ? c.lessons.findIndex(l => l.id === lid) : -1;
  if (i < 0){ i = c.lessons.findIndex(l => !L(c.id, l.id).passed); if (i < 0) i = c.lessons.length - 1; }
  while (i > 0 && !unlocked(c, i)) i--;
@@ -1982,7 +1983,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
   return '<a class="btn" href="' + esc((p && p.buy_url) || 'https://t.me/otmetki_app_bot?start=buy_' + c.id) + '" target="_blank" rel="noopener">' + (/^level[2-6]$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс') + (p ? ' · ' + esc(p.price_text) : '') + ' ↗</a>' +
    (ME.logged_in ? '' : '<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Google</button>'); };
  window.NA_buyHTML = c => { if (!hasLocked(c) && !(/^level[2-6]$/.test(c.id) && isPaid(c) && !owns(c))) return '';
-  return '<div class="buybox"><b>🔒 Уроки 2–' + c.lessons.length + ' после покупки</b><p class="m">Оплата в Telegram через Tribute. После оплаты бот пришлёт доступ и ссылку в закрытый чат курса.</p>' + window.NA_buyBtn(c) + '</div>'; };
+  return '<div class="buybox"><b>🔒 ' + (/^level[2-6]$/.test(c.id) ? 'Уровень откроется после покупки' : 'Уроки 2–' + c.lessons.length + ' после покупки') + '</b><p class="m">Оплата в Telegram через Tribute. После оплаты бот пришлёт доступ и ссылку в закрытый чат курса.</p>' + window.NA_buyBtn(c) + '</div>'; };
  const st = document.createElement('style');
  st.textContent = '.buybox{margin:14px 0;padding:14px;border-radius:14px;border:1px solid rgba(167,139,250,.35);background:rgba(139,92,246,.1);display:flex;flex-direction:column;gap:8px}.buybox .btn{justify-content:center}.win .btn+.btn{margin-left:8px}';
  document.head.appendChild(st);
