@@ -469,8 +469,8 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   </div>
   <div class="home-section-head"><div><span class="home-kicker">БЫСТРЫЙ ДОСТУП</span><h2>Куда хотите перейти?</h2></div><span class="home-muted">Всё необходимое — рядом</span></div>
   <div class="home-quick-grid">
-   <button type="button" class="home-quick" data-home-action="catalog"><span class="home-quick-icon violet">▦</span><span><b>Каталог курсов</b><small>Все уровни и направления</small></span><i>→</i></button>
-   <button type="button" class="home-quick" data-home-action="mentor"><span class="home-quick-icon blue">✦</span><span><b>ИИ-наставник</b><small>Разборы и помощь в обучении</small></span><i>→</i></button>
+   <a href="#cat" class="home-quick"><span class="home-quick-icon violet">▦</span><span><b>Каталог курсов</b><small>Все уровни и направления</small></span><i>→</i></a>
+   <a href="#mentor" class="home-quick"><span class="home-quick-icon blue">✦</span><span><b>ИИ-наставник</b><small>Разборы и помощь в обучении</small></span><i>→</i></a>
    <button type="button" class="home-quick" data-home-action="profile"><span class="home-quick-icon green">◎</span><span><b>Мой профиль</b><small>Вход и информация об аккаунте</small></span><i>→</i></button>
    <a class="home-quick" href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener"><span class="home-quick-icon amber">◉</span><span><b>Сообщество</b><small>Общение и поддержка</small></span><i>↗</i></a>
   </div>
@@ -794,7 +794,7 @@ $('allGrid').addEventListener('click', e => { const b = e.target.closest('[data-
 $('allBtn').onclick = () => { const h = $('allGrid').hidden = !$('allGrid').hidden; $('allBtn').textContent = h ? 'Показать все открытые курсы' : 'Скрыть список курсов'; };
 $('heroGo').onclick = () => go('level1');
 $('homeContinueBtn').onclick = e => { const b=e.currentTarget; go(b.dataset.course||'level1',b.dataset.lesson||null); };
-document.querySelector('.home-quick-grid').addEventListener('click',e=>{const b=e.target.closest('[data-home-action]');if(!b)return;const action=b.dataset.homeAction;if(action==='catalog')document.getElementById('cat').scrollIntoView({behavior:'smooth'});if(action==='mentor')document.getElementById('mentor').scrollIntoView({behavior:'smooth'});if(action==='profile')document.getElementById('loginBtn').click();});
+document.querySelector('.home-quick-grid').addEventListener('click',e=>{const b=e.target.closest('[data-home-action="profile"]');if(b)document.getElementById('loginBtn').click();});
 
 
 /* ---------- маршруты: #photo, #photo-p2 ---------- */
