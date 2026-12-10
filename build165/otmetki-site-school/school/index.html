@@ -771,7 +771,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
    <a href="#app-catalog" class="home-quick"><span class="home-quick-icon violet">▦</span><span><b>Каталог курсов</b><small>Все уровни и направления</small></span><i>→</i></a>
    <a href="#app-mentor" class="home-quick"><span class="home-quick-icon blue">✦</span><span><b>ИИ-наставник</b><small>Разборы и помощь в обучении</small></span><i>→</i></a>
    <button type="button" class="home-quick" data-home-action="profile"><span class="home-quick-icon green">◎</span><span><b>Мой профиль</b><small>Вход и информация об аккаунте</small></span><i>→</i></button>
-   <a class="home-quick" href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener"><span class="home-quick-icon amber">◉</span><span><b>Сообщество</b><small>Общение и поддержка</small></span><i>↗</i></a>
+   <a class="home-quick" id="subLink" href="https://web.tribute.tg/s/1fE5" data-tg="https://t.me/tribute/app?startapp=s1fE5" target="_blank" rel="noopener"><span class="home-quick-icon amber">◉</span><span><b>Закрытая группа</b><small>Подписаться · 4 999 ₽ в месяц</small></span><i>↗</i></a>
   </div>
   <div class="home-owned-section"><div class="home-section-head"><div><span class="home-kicker">ВАШЕ ОБУЧЕНИЕ</span><h2>Мои курсы</h2></div><a href="#app-courses">Все курсы →</a></div><div class="home-owned-grid" id="homeOwnedCourses"></div></div>
   <div class="na-home-insights" aria-label="Сводка обучения">
@@ -1985,6 +1985,8 @@ renderCat(); renderHome(); renderMyCourses(); route();
  if (window.NA_rerender) NA_rerender();
  }
  window.NA_reload = refresh;
+ // подписка на закрытую группу: на телефоне открываем Telegram, на компьютере веб-страницу оплаты
+ { const sl = $("subLink"); if (sl && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) sl.href = sl.dataset.tg; }
  // Быстрый вход: виджет Telegram и Google. Включается только когда сервер это поддерживает (иначе остаётся вход через бота).
  // Покупки привязаны к Telegram: Google-аккаунт можно привязать к Telegram (и наоборот), тогда курсы не теряются.
  function authMsg(t, bad){ const e = $('tgWidgetErr'); if (e){ e.hidden = !t; e.textContent = t || ''; e.style.color = bad ? '' : 'var(--ok,#6ee7a8)'; } }
