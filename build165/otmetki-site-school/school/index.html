@@ -1145,6 +1145,20 @@ renderCat(); renderHome(); route();
  addEventListener('scroll', onScroll, {passive: true}); onScroll();
  $('burger').onclick = () => { const o = top.classList.toggle('open'); $('burger').setAttribute('aria-expanded', o); };
  $('links').addEventListener('click', e => { if (e.target.closest('a')) { top.classList.remove('open'); $('burger').setAttribute('aria-expanded', false); } });
+  // Единая прокрутка для внутренних якорей в собственном scroll-контексте страницы.
+  document.addEventListener('click', e => {
+   const link = e.target.closest('a[href^="#"]');
+   if (!link) return;
+   const href = link.getAttribute('href');
+   if (!href || href.length < 2) return;
+   let id;
+   try { id = decodeURIComponent(href.slice(1)); } catch (_) { return; }
+   const target = $(id);
+   if (!target) return;
+   e.preventDefault();
+   if (location.hash !== href) history.pushState(null, '', href);
+   target.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+  });
   const search = $('academySearch');
   if (search) {
    const escSearch = v => String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
