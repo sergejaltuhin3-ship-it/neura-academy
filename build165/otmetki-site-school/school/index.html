@@ -1138,8 +1138,7 @@ function renderCourseDetail(){
  '</div><aside class="na-course-detail-buy"><span class="home-kicker">ДОСТУП К КУРСУ</span><div class="na-course-detail-price">'+(owned?'<span class="na-course-detail-owned">Доступ открыт ✓</span>':esc(priceText||'Цена в Telegram'))+'</div>'+
  (owned?'<p class="na-course-detail-note">Курс уже доступен в вашей библиотеке.</p>':(buy||'<p class="na-course-detail-note">Для уточнения стоимости и оформления откройте Telegram-бот.</p>'))+
  '<p class="na-course-detail-note">'+paymentInfo+'</p>'+
- (owned?'<button class="btn" type="button" data-detail-start="'+esc(c.id)+'">Перейти к обучению →</button>':(buyLink?'<a class="btn" href="'+esc(buyLink.getAttribute('href'))+'" target="_blank" rel="noopener">Перейти к оплате ↗</a>':''))+
- (buyBox.querySelector('button[onclick*="NA_login"]')?'<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Telegram</button>':'')+
+ (owned?'<button class="btn" type="button" data-detail-start="'+esc(c.id)+'">Перейти к обучению →</button>':'')+
  '</aside></div>';
  root.querySelector('[data-detail-start]')?.addEventListener('click',()=>go(c.id));
 }
