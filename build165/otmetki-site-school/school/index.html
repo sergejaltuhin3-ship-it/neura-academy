@@ -403,13 +403,15 @@ body[data-app-screen="mentor"] #mentor,
 body[data-app-screen="profile"] #studentProfile,
 body[data-app-screen="lesson"] #study,
 body[data-app-screen="courses"] #naScreenCourses,
-body[data-app-screen="tasks"] #naScreenTasks{display:block!important}
+body[data-app-screen="tasks"] #naScreenTasks,
+body[data-app-screen="course-detail"] #naScreenCourseDetail{display:block!important}
 body[data-app-screen="lesson"] #study{max-width:none;width:100%;padding:18px 18px 54px;margin:0}
 body[data-app-screen="lesson"] #study:not(.on){display:none!important}
 body[data-app-screen="home"] #homeDashboard{min-height:100%;padding-top:34px}
 body[data-app-screen="catalog"] #cat,
 body[data-app-screen="mentor"] #mentor,
-body[data-app-screen="profile"] #studentProfile{min-height:100%;padding-top:34px}
+body[data-app-screen="profile"] #studentProfile,
+body[data-app-screen="course-detail"] #naScreenCourseDetail{min-height:100%;padding-top:34px}
 .na-app-placeholder{min-height:100%;padding:clamp(28px,6vw,72px) 20px;align-items:flex-start;justify-content:center}
 .na-placeholder-card{width:min(720px,100%);margin:0 auto;padding:clamp(22px,4vw,42px);border:1px solid rgba(156,170,220,.2);border-radius:24px;background:linear-gradient(145deg,rgba(20,29,58,.96),rgba(11,18,39,.97));box-shadow:0 22px 60px #02061755}
 .na-placeholder-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(139,92,246,.18);color:#c5b3ff;font-size:24px}
@@ -532,6 +534,26 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 .na-catalog-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .na-catalog-price{font-size:11px;font-weight:800;color:#c4b5fd;padding:5px 9px;border:1px solid rgba(167,139,250,.25);border-radius:99px;background:rgba(139,92,246,.1)}
 .na-catalog-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.na-course-detail-page{width:min(1120px,100%);margin:0 auto;padding:24px clamp(16px,4vw,42px) 64px}
+.na-course-detail-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;color:#c4b5fd;text-decoration:none;font-weight:700;font-size:13px}
+.na-course-detail-hero{padding:clamp(22px,4vw,38px);border:1px solid var(--line2);border-radius:24px;background:radial-gradient(circle at 90% 0,rgba(139,92,246,.2),transparent 38%),var(--glass)}
+.na-course-detail-hero h1{margin:14px 0 10px;font:700 clamp(26px,4vw,42px)/1.15 var(--hf)}
+.na-course-detail-lead{max-width:760px;color:var(--mut);font-size:15px}
+.na-course-detail-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.na-course-detail-meta span{padding:7px 11px;border:1px solid var(--line);border-radius:99px;color:#d6d4ec;font-size:12px}
+.na-course-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;margin-top:20px;align-items:start}
+.na-course-detail-panel{padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--glass);margin-bottom:16px}
+.na-course-detail-panel h2{font:700 18px var(--hf);margin:0 0 14px}
+.na-course-detail-lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.na-course-detail-lessons li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.na-course-detail-lessons li:last-child{border-bottom:0}
+.na-course-detail-lessons small{display:block;color:var(--mut);margin-top:3px}
+.na-course-detail-buy{position:sticky;top:18px;padding:22px;border:1px solid rgba(167,139,250,.35);border-radius:18px;background:linear-gradient(150deg,rgba(40,32,76,.8),rgba(17,19,38,.96))}
+.na-course-detail-price{font:700 25px var(--hf);margin:8px 0 14px;color:#e6ddff}
+.na-course-detail-buy .btn{width:100%;margin:5px 0}
+.na-course-detail-note{font-size:12px;color:var(--mut);line-height:1.65}
+.na-course-detail-owned{color:#6ee7b7;font-weight:800}
+@media(max-width:760px){.na-course-detail-layout{grid-template-columns:1fr}.na-course-detail-buy{position:static;grid-row:1}.na-course-detail-panel{padding:17px}}
 .na-catalog-card-actions .btn{font-size:12px;min-height:36px;padding:8px 11px}
 .na-catalog-card-actions .btn.g{background:rgba(255,255,255,.05)}
 .na-catalog-empty{padding:28px;border:1px dashed var(--line2);border-radius:18px;text-align:center;color:var(--mut)}
@@ -810,6 +832,10 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   </div>
  </div>
 </section>
+<section id="naScreenCourseDetail" class="na-course-detail-page" aria-labelledby="naCourseDetailTitle">
+ <a class="na-course-detail-back" href="#app-catalog">← Назад в каталог</a>
+ <div id="naCourseDetailContent" aria-live="polite"></div>
+</section>
 <section id="naScreenCourses" class="na-courses-page" aria-labelledby="naCoursesTitle">
  <div class="na-courses-wrap">
   <div class="na-courses-head"><div><span class="home-kicker">NEURA ACADEMY · ОБУЧЕНИЕ</span><h1 id="naCoursesTitle">Мои курсы</h1><p>Ваши направления, покупки и текущий прогресс — только по реальным данным аккаунта и обучения.</p></div><a class="btn g s" href="#app-catalog">Открыть каталог ↗</a></div>
@@ -945,7 +971,7 @@ function courseCard(c){
  '<span class="pill go">'+esc(status)+'</span><h3>'+esc(c.title)+'</h3><p>'+esc(desc)+'</p>'+
  '<div class="meta"><span>'+t+' уроков</span><span>≈ '+Math.round(mins/6)/10+' ч</span><span>'+Math.round(d/(t||1)*100)+'% пройдено</span></div>'+
  '<div class="pb"><i style="width:'+Math.round(d/(t||1)*100)+'%"></i></div>'+
- '<div class="na-catalog-card-actions">'+launch+buyHtml+'</div></article>';
+ '<div class="na-catalog-card-actions"><button class="btn s g" type="button" data-open-course="'+esc(c.id)+'">Подробнее о курсе</button>'+launch+buyHtml+'</div></article>';
 }
 function planCard(id){ const p = PLANNED[id] || {title:id, tagline:''};
  return '<div class="c" style="--ac1:#4b5563;--ac2:#374151">'+icoHTML('').ic+'<span class="pill">в разработке</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.tagline)+'</p></div>'; }
@@ -1082,6 +1108,41 @@ function openProfile(){location.hash='app-profile';}
 $('profileLoginBtn').addEventListener('click',()=> $('loginBtn').click());
 $('profileShowCompleted').addEventListener('change',e=>{localStorage.setItem('na_profile_show',String(e.target.checked));$('profileCompleted').hidden=!e.target.checked;});
 $('profileSmoothScroll').addEventListener('change',e=>{localStorage.setItem('na_profile_smooth',String(e.target.checked));$('profileSettingsNote').textContent='Настройка сохранена.';});
+function openCourseDetail(id){
+ const c=DATA.find(x=>x.id===id);if(!c)return;
+ detailCourseId=id;location.hash='app-course-'+id;
+}
+let detailCourseId='';
+function renderCourseDetail(){
+ const root=$('naCourseDetailContent'),c=DATA.find(x=>x.id===detailCourseId);if(!root)return;
+ if(!c){root.innerHTML='<div class="na-course-detail-panel"><h2>Курс не найден</h2><a class="btn" href="#app-catalog">Вернуться в каталог</a></div>';return;}
+ const [done,total]=courseProg(c),meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
+ const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
+ const pill=typeof window.NA_pill==='function'?window.NA_pill(c,done,total):'';
+ const pricePart=pill.includes('·')?pill.split('·').slice(1).join('·').trim():'';
+ const priceText=pricePart&&pricePart!=='платный'?pricePart:(c.price==='бесплатно'?'Бесплатно':(typeof c.price==='number'?'': 'Стоимость указана при оформлении'));
+ const buyBox=document.createElement('div');buyBox.innerHTML=buy;
+ const buyLink=buyBox.querySelector('a[href]');
+ const owned=meta?!!meta.owned:buy.includes('Обновить доступ');
+ const locked=c.lessons.some(l=>l.locked);
+ const modules=Array.isArray(c.modules)?c.modules:[];
+ const lessonRows=c.lessons.map((l,i)=>'<li><span class="na-course-detail-num">'+(i+1)+'.</span><span><b>'+esc(l.title)+'</b><small>'+(l.min?l.min+' мин · ':'')+(l.goal?esc(l.goal):'Практический урок')+'</small></span></li>').join('');
+ const moduleHtml=modules.length?modules.map(m=>'<div class="na-course-detail-module"><b>'+esc(m.title)+'</b><small>'+m.lessonIds.length+' уроков</small></div>').join(''):'';
+ const features=['Видеоматериалы и объяснение темы','Пошаговая практика по теме урока','Тест для проверки понимания','Практическое задание и критерии проверки','Прогресс и результаты в личном кабинете'];
+ const paymentInfo=locked?'После оплаты через Telegram-бот бот подтвердит покупку, откроет доступ к материалам курса и пришлёт ссылку в закрытый чат курса.':'Доступ к этому курсу открыт. Прогресс сохраняется в вашем учебном кабинете.';
+ root.innerHTML='<div class="na-course-detail-hero"><span class="home-kicker">NEURA ACADEMY · КУРС</span><h1 id="naCourseDetailTitle">'+esc(c.title)+'</h1><p class="na-course-detail-lead">'+esc(c.tagline||c.result||'Практический курс Neura Academy.')+'</p><div class="na-course-detail-meta"><span>'+total+' уроков</span><span>Пройдено: '+done+' из '+total+'</span><span>'+(owned?'Доступ открыт':(locked?'Первый урок доступен бесплатно':'Бесплатный доступ'))+'</span></div></div>'+
+ '<div class="na-course-detail-layout"><div>'+
+ '<section class="na-course-detail-panel"><h2>О курсе</h2><p>'+esc(c.forWhom||'Курс Neura Academy для практического освоения темы.')+'</p><p><b>Результат обучения:</b> '+esc(c.result||'Практический результат по итогам уроков курса.')+'</p></section>'+
+ '<section class="na-course-detail-panel"><h2>Программа уроков</h2>'+(moduleHtml?'<div class="na-course-detail-modules">'+moduleHtml+'</div>':'')+'<ol class="na-course-detail-lessons">'+lessonRows+'</ol></section>'+
+ '<section class="na-course-detail-panel"><h2>Что входит</h2><ul>'+features.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'+
+ '</div><aside class="na-course-detail-buy"><span class="home-kicker">ДОСТУП К КУРСУ</span><div class="na-course-detail-price">'+(owned?'<span class="na-course-detail-owned">Доступ открыт ✓</span>':esc(priceText||'Цена в Telegram'))+'</div>'+
+ (owned?'<p class="na-course-detail-note">Курс уже доступен в вашей библиотеке.</p>':(buy||'<p class="na-course-detail-note">Для уточнения стоимости и оформления откройте Telegram-бот.</p>'))+
+ '<p class="na-course-detail-note">'+paymentInfo+'</p>'+
+ (owned?'<button class="btn" type="button" data-detail-start="'+esc(c.id)+'">Перейти к обучению →</button>':(buyLink?'<a class="btn" href="'+esc(buyLink.getAttribute('href'))+'" target="_blank" rel="noopener">Перейти к оплате ↗</a>':''))+
+ (buyBox.querySelector('button[onclick*="NA_login"]')?'<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Telegram</button>':'')+
+ '</aside></div>';
+ root.querySelector('[data-detail-start]')?.addEventListener('click',()=>go(c.id));
+}
 function renderCat(){
  $('lvl').innerHTML = GROUPS.map(g => '<button role="tab" aria-selected="'+(g.id===grp)+'" class="'+(g.id===grp?'on':'')+'" data-g="'+g.id+'">'+g.emoji+' '+esc(g.title)+'</button>').join('');
  const g = GROUPS.find(x => x.id === grp) || GROUPS[0]; if (!g){ $('grid').innerHTML = ''; return; }
@@ -1096,8 +1157,8 @@ function renderCat(){
  renderCatalogCards();
 }
 $('lvl').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; grp = b.dataset.g; try { localStorage.setItem('na2_group', grp); } catch(e) {} renderCat(); });
-$('grid').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
-$('allGrid').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
+$('grid').addEventListener('click', e => { const d=e.target.closest('[data-open-course]'); if(d){openCourseDetail(d.dataset.openCourse);return;} const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
+$('allGrid').addEventListener('click', e => { const d=e.target.closest('[data-open-course]'); if(d){openCourseDetail(d.dataset.openCourse);return;} const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
 let catalogFilter='all';
 function renderCatalogCards(){
  const grid=$('catalogGrid');if(!grid)return;
@@ -1119,7 +1180,7 @@ function renderCatalogCards(){
 }
 $('catalogSearch')?.addEventListener('input',renderCatalogCards);
 $('catalogFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-catalog-filter]');if(!b)return;catalogFilter=b.dataset.catalogFilter;renderCatalogCards();});
-$('catalogGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){e.stopPropagation();go(b.dataset.c);}});
+$('catalogGrid')?.addEventListener('click',e=>{const d=e.target.closest('[data-open-course]');if(d){e.stopPropagation();openCourseDetail(d.dataset.openCourse);return;}const b=e.target.closest('[data-c]');if(b){e.stopPropagation();go(b.dataset.c);}});
 $('allBtn').onclick = () => { const h = $('allGrid').hidden = !$('allGrid').hidden; $('allBtn').textContent = h ? 'Показать все открытые курсы' : 'Скрыть список курсов'; };
 $('heroGo').onclick = () => go('level1');
 $('homeContinueBtn').onclick = e => { const b=e.currentTarget; go(b.dataset.course||'level1',b.dataset.lesson||null); };
@@ -1149,12 +1210,12 @@ function go(cid, lid){
  while (i > 0 && !unlocked(c, i)) i--;
  location.hash = c.id + '-' + c.lessons[i].id;
 }
-const APP_ROUTES = new Set(['home','courses','catalog','tasks','mentor','profile']);
+const APP_ROUTES = new Set(['home','courses','catalog','tasks','mentor','profile','course-detail']);
 function setAppScreen(screen){
  if (!APP_ROUTES.has(screen) && screen !== 'lesson') screen = 'home';
  document.body.dataset.appScreen = screen;
  document.querySelectorAll('#links [data-app-route]').forEach(link => {
-  const active = link.dataset.appRoute === screen;
+  const active = link.dataset.appRoute === (screen==='course-detail'?'catalog':screen);
   link.classList.toggle('nav-active', active);
   if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
  });
@@ -1162,10 +1223,13 @@ function setAppScreen(screen){
  if (screen === 'home') renderHome();
  if (screen === 'courses') renderMyCourses();
  if (screen === 'profile') renderProfile();
+ if (screen === 'course-detail') renderCourseDetail();
 }
 function route(){
  const h = location.hash.slice(1);
  const legacyScreens = {homeDashboard:'home',studentProfile:'profile',cat:'catalog',mentor:'mentor'};
+ const courseMatch=h.match(/^app-course-([a-z0-9]+)$/);
+ if(courseMatch){detailCourseId=courseMatch[1];setAppScreen('course-detail');return;}
  const appMatch = h.match(/^app-(home|courses|catalog|tasks|mentor|profile)$/);
  if (appMatch){ setAppScreen(appMatch[1]); return; }
  if (legacyScreens[h]){ setAppScreen(legacyScreens[h]); return; }
