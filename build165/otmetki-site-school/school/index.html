@@ -1059,6 +1059,8 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <p id="dlgText">Аккаунт не нужен: прогресс сохраняется в этом браузере. Чтобы получать новости и задавать вопросы, зарегистрируйтесь в нашем Telegram-боте.</p>
   <div class="col">
    <button class="btn" id="dlgGo" type="button">Продолжить обучение</button>
+   <p class="hint" id="authOk" hidden></p><p class="hint" id="linkHint" hidden></p>
+   <div id="gBox" class="tgwidget" hidden></div>
    <div id="tgWidgetBox" class="tgwidget" hidden></div><p class="hint" id="tgWidgetErr" hidden></p>
    <a class="btn" id="tgLogin" href="https://t.me/otmetki_app_bot?start=school" target="_blank" rel="noopener">Войти через Telegram ↗</a><p class="hint" id="tgState" hidden></p><button class="btn g" id="tgOut" type="button" hidden>Выйти</button>
   </div>
@@ -1988,9 +1990,9 @@ renderCat(); renderHome(); renderMyCourses(); route();
   const q=x=>document.querySelector(x), av=q('.profile-big-avatar'), h=q('.profile-identity-copy h2'), p=q('.profile-identity-copy p'), bt=$('profileLoginBtn'), nm=(ME.name||'').trim();
   if (ME.logged_in){
    if (av) av.textContent = nm ? nm.charAt(0).toUpperCase() : '✓';
-   if (h) h.textContent = nm || 'Аккаунт Telegram';
-   if (p) p.textContent = 'Вы вошли через Telegram. Купленные курсы открыты на вашем аккаунте, прогресс по урокам хранится в этом браузере.';
-   if (bt) bt.textContent = 'Аккаунт Telegram ↗';
+   if (h) h.textContent = nm || ME.email || 'Аккаунт';
+   if (p) p.textContent = '✓ Вы вошли ' + authKind() + '. Купленные курсы открыты на вашем аккаунте, прогресс по урокам хранится в этом браузере.';
+   if (bt) bt.textContent = ME.linked_tg ? 'Аккаунт и привязки ↗' : 'Привязать Telegram ↗';
    const logout=$('profileLogoutBtn'); if(logout) logout.hidden=false;
   } else {
    if (av) av.textContent = 'У';
@@ -2011,21 +2013,66 @@ renderCat(); renderHome(); renderMyCourses(); route();
  if (window.NA_rerender) NA_rerender();
  }
  window.NA_reload = refresh;
- // Быстрый вход: официальный виджет Telegram. Включается только когда сервер сообщил tg_widget (иначе остаётся вход через бота).
+ // Быстрый вход: виджет Telegram и Google. Включается только когда сервер это поддерживает (иначе остаётся вход через бота).
+ // Покупки привязаны к Telegram: Google-аккаунт можно привязать к Telegram (и наоборот), тогда курсы не теряются.
+ function authMsg(t, bad){ const e = $('tgWidgetErr'); if (e){ e.hidden = !t; e.textContent = t || ''; e.style.color = bad ? '' : 'var(--ok,#6ee7a8)'; } }
+ function okMsg(t){ const e = $('authOk'); if (e){ e.hidden = !t; e.textContent = t || ''; } }
+ async function authPost(path, body, withAuth){
+  const r = await fetch(API + path, {method:'POST', headers: Object.assign({'content-type':'application/json'}, withAuth ? hdr() : {}), body: JSON.stringify(body)});
+  try { return await r.json(); } catch(e) { return {ok:false}; }
+ }
+ function afterAuth(txt){
+  okMsg('✓ ' + txt); refresh(true).then(() => { const d = $('loginDlg'); if (d && d.open) setTimeout(() => { okMsg(''); d.close(); }, 1600); });
+ }
+ function authKind(){ return ME.linked_tg ? (ME.linked_google ? 'через Telegram и Google' : 'через Telegram') : 'через Google'; }
  function mountTgWidget(){
-  const box = $('tgWidgetBox'); if (!box || box.dataset.m || !ME.tg_widget || ME.logged_in) return;
-  box.dataset.m = '1'; box.hidden = false;
-  window.NA_tgAuth = async u => {
-   const er = $('tgWidgetErr'); if (er) er.hidden = true;
-   try {
-    const r = await fetch(API + '/school/login/tg', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(u)}); const j = await r.json();
-    if (j && j.ok && j.sid){ sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {} await refresh(true); const d = $('loginDlg'); if (d && d.open) setTimeout(() => d.close(), 700); return; }
-   } catch(e) {}
-   if (er){ er.textContent = 'Не удалось войти. Попробуйте ещё раз или войдите через бота.'; er.hidden = false; }
-  };
-  const sc = document.createElement('script'); sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
-  sc.setAttribute('data-telegram-login', 'otmetki_app_bot'); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-userpic', 'false'); sc.setAttribute('data-radius', '10'); sc.setAttribute('data-request-access', 'write'); sc.setAttribute('data-onauth', 'NA_tgAuth(user)');
-  box.appendChild(sc);
+  const tb = $('tgWidgetBox'), gb = $('gBox'), hint = $('linkHint'); if (!tb || !gb) return;
+  const li = !!ME.logged_in;
+  const needTg = !!ME.tg_widget && (!li || (li && !ME.linked_tg));
+  const needG = !!ME.google_client && (!li || (li && ME.linked_tg && !ME.linked_google));
+  tb.hidden = !needTg; gb.hidden = !needG;
+  if (hint){
+   hint.hidden = !(li && (needTg || needG));
+   hint.textContent = li && needTg ? 'Привяжите Telegram, чтобы купленные курсы были доступны на этом аккаунте и не потерялись.' : (li && needG ? 'Можно привязать Google: вход станет быстрее, а курсы останутся на вашем аккаунте.' : '');
+  }
+  if (needTg && !tb.dataset.m){
+   tb.dataset.m = '1';
+   window.NA_tgAuth = async u => {
+    authMsg('');
+    try {
+     if (ME.logged_in && !ME.linked_tg){
+      const j = await authPost('/school/link/tg', u, true);
+      if (j && j.ok){ afterAuth('Telegram привязан'); return; }
+      authMsg(j && j.error === 'already_linked' ? 'Этот Google уже привязан к другому Telegram.' : 'Не удалось привязать Telegram. Попробуйте ещё раз.', true); return;
+     }
+     const j = await authPost('/school/login/tg', u, false);
+     if (j && j.ok && j.sid){ sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {} afterAuth('Вы вошли' + (u.first_name ? ' как ' + u.first_name : '')); return; }
+    } catch(e) {}
+    authMsg('Не удалось войти. Попробуйте ещё раз или войдите через бота.', true);
+   };
+   const sc = document.createElement('script'); sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+   sc.setAttribute('data-telegram-login', 'otmetki_app_bot'); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-userpic', 'false'); sc.setAttribute('data-radius', '10'); sc.setAttribute('data-request-access', 'write'); sc.setAttribute('data-onauth', 'NA_tgAuth(user)');
+   tb.appendChild(sc);
+  }
+  if (needG && !gb.dataset.m){
+   gb.dataset.m = '1';
+   window.NA_gAuth = async resp => {
+    authMsg('');
+    try {
+     if (ME.logged_in && ME.linked_tg && !ME.linked_google){
+      const j = await authPost('/school/link/google', {credential: resp.credential}, true);
+      if (j && j.ok){ afterAuth('Google привязан'); return; }
+      authMsg(j && j.error === 'already_linked' ? 'Этот Google уже привязан к другому Telegram.' : 'Не удалось привязать Google. Попробуйте ещё раз.', true); return;
+     }
+     const j = await authPost('/school/login/google', {credential: resp.credential}, false);
+     if (j && j.ok && j.sid){ sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {} afterAuth('Вы вошли через Google'); return; }
+    } catch(e) {}
+    authMsg('Не удалось войти через Google. Попробуйте ещё раз.', true);
+   };
+   const sg = document.createElement('script'); sg.async = true; sg.defer = true; sg.src = 'https://accounts.google.com/gsi/client';
+   sg.onload = () => { try { google.accounts.id.initialize({client_id: ME.google_client, callback: window.NA_gAuth}); google.accounts.id.renderButton(gb, {type:'standard', theme:'filled_black', size:'large', text:'continue_with', shape:'pill', locale:'ru', width: 240}); } catch(e) { gb.hidden = true; } };
+   document.head.appendChild(sg);
+  }
  }
  // вход: сайт → Telegram (подтвердить кнопкой) → сайт обновляется сам
  let poll = null, tok = '', tokUrl = '';
@@ -2066,8 +2113,9 @@ renderCat(); renderHome(); renderMyCourses(); route();
   if (ME.logged_in){
    if (a) a.hidden = true; if (out) out.hidden = false;
    const mine = DATA.filter(c => isPaid(c) && owns(c)).map(c => '«' + c.title + '»');
-   $('dlgText').textContent = 'Вы вошли через Telegram' + (ME.name ? ' как ' + ME.name : '') + '. ' + (mine.length ? 'Открытые курсы: ' + mine.join(', ') + '.' : 'Купленных курсов пока нет: первый урок каждого курса бесплатный.');
+   $('dlgText').textContent = 'Вы вошли ' + authKind() + (ME.name ? ' как ' + ME.name : '') + '. ' + (mine.length ? 'Открытые курсы: ' + mine.join(', ') + '.' : 'Купленных курсов пока нет: первый урок каждого курса бесплатный.');
   } else { if (a) a.hidden = false; if (out) out.hidden = true; if (!poll) newToken(); }
+  okMsg(''); mountTgWidget();
  });
  const a = $('tgLogin');
  if (a) a.addEventListener('click', e => { if (!tok){ e.preventDefault(); newToken().then(ok => { if (ok) location.href = tokUrl; }); } startPoll(); });
