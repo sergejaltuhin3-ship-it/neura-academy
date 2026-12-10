@@ -518,6 +518,26 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 .na-home-row small{color:var(--mut);white-space:nowrap}
 .na-home-empty{font-size:12px;color:var(--mut);padding:6px 0}
 .na-home-quick-extra{margin-top:10px}
+.na-catalog-toolbar{display:grid;gap:13px;margin:0 0 16px}
+.na-catalog-search{display:flex;align-items:center;gap:10px;padding:0 15px;min-height:48px;border:1px solid var(--line2);border-radius:14px;background:var(--glass)}
+.na-catalog-search span{font-size:22px;color:var(--v2)}
+.na-catalog-search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:500 14px Manrope,sans-serif}
+.na-catalog-search input::placeholder{color:var(--dim)}
+.na-catalog-filters{display:flex;gap:8px;flex-wrap:wrap}
+.na-catalog-filters button{border:1px solid var(--line2);background:var(--glass);color:var(--mut);border-radius:99px;padding:9px 13px;font:700 12px Manrope,sans-serif;cursor:pointer}
+.na-catalog-filters button[aria-pressed="true"]{color:#fff;background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.55)}
+.na-catalog-results{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 13px;font-size:12px}
+.na-catalog-results span{color:var(--mut)}
+.na-catalog-grid .c{min-height:280px}
+.na-catalog-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.na-catalog-price{font-size:11px;font-weight:800;color:#c4b5fd;padding:5px 9px;border:1px solid rgba(167,139,250,.25);border-radius:99px;background:rgba(139,92,246,.1)}
+.na-catalog-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.na-catalog-card-actions .btn{font-size:12px;min-height:36px;padding:8px 11px}
+.na-catalog-card-actions .btn.g{background:rgba(255,255,255,.05)}
+.na-catalog-empty{padding:28px;border:1px dashed var(--line2);border-radius:18px;text-align:center;color:var(--mut)}
+.na-learning-paths{margin-top:30px;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--glass)}
+.na-learning-paths>summary{cursor:pointer;color:var(--v2);font-weight:800}
+.na-learning-paths[open]>summary{margin-bottom:18px}
 @media(max-width:760px){.na-home-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.na-home-lists{grid-template-columns:1fr}.na-course-filters{gap:6px}.na-course-filters button{padding:8px 11px}}
 @media(max-width:760px){.na-courses-wrap{width:calc(100% - 28px)}.na-courses-head{align-items:flex-start;flex-direction:column}.na-courses-summary{gap:8px}.na-course-metric{padding:13px}.na-course-metric b{font-size:20px}.na-courses-grid{grid-template-columns:1fr}.home-owned-grid{grid-template-columns:1fr}.home-owned-section{margin-top:25px}}
 </style></head>
@@ -678,15 +698,31 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 <section id="cat">
  <div class="w">
   <div class="shead">
-   <div class="kick rv">Каталог</div>
-   <h2 class="rv d1">Выберите свою цель</h2>
-   <p class="sub rv d2">Для каждой цели своя группа учеников и свой путь из курсов. Основная программа включает <b id="catN">6 уровней и 165 уроков</b>. Дополнительно доступны короткие практические курсы по отдельным навыкам.</p>
+   <div class="kick rv">Каталог Neura Academy</div>
+   <h2 class="rv d1">Найдите курс под свою задачу</h2>
+   <p class="sub rv d2">Основная программа — <b id="catN">6 уровней и 165 уроков</b>. Здесь также собраны отдельные практикумы. Условия покупки и доступ отображаются по данным курса и вашего аккаунта.</p>
   </div>
+  <div class="na-catalog-toolbar">
+   <label class="na-catalog-search"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Поиск по курсам и навыкам..." autocomplete="off"></label>
+   <div class="na-catalog-filters" id="catalogFilters" role="group" aria-label="Фильтр каталога">
+    <button type="button" data-catalog-filter="all" aria-pressed="true">Все курсы</button>
+    <button type="button" data-catalog-filter="free" aria-pressed="false">Бесплатные</button>
+    <button type="button" data-catalog-filter="paid" aria-pressed="false">Платные</button>
+    <button type="button" data-catalog-filter="owned" aria-pressed="false">Купленные</button>
+    <button type="button" data-catalog-filter="started" aria-pressed="false">Начатые</button>
+    <button type="button" data-catalog-filter="completed" aria-pressed="false">Завершённые</button>
+   </div>
+  </div>
+  <div class="na-catalog-results"><b id="catalogResultCount">0 курсов</b><span>Карточки обновляются после проверки статуса аккаунта</span></div>
+  <div class="grid na-catalog-grid" id="catalogGrid" aria-live="polite"></div>
+  <div class="na-catalog-empty" id="catalogEmpty" hidden>По вашему запросу курсы не найдены. Попробуйте изменить поиск или фильтр.</div>
+  <details class="na-learning-paths"><summary>Посмотреть учебные маршруты по целям</summary>
   <div class="lvl rv d2" id="lvl" role="tablist" aria-label="Цели"></div>
   <div id="gInfo" class="ginfo"></div>
   <ol class="path" id="grid"></ol>
-  <div class="allwrap"><button class="btn g s" id="allBtn" type="button">Показать все открытые курсы</button></div>
+  <div class="allwrap"><button class="btn g s" id="allBtn" type="button">Показать все курсы в учебных маршрутах</button></div>
   <div class="grid" id="allGrid" hidden style="margin-top:18px"></div>
+  </details>
  </div>
 </section>
 
@@ -892,9 +928,24 @@ const ICO = {
 function icoHTML(id){ const k = ICO[id] || ['#8b5cf6','#3b82f6','<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'];
  return {st:'--ac1:'+k[0]+';--ac2:'+k[1], ic:'<span class="cic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+k[2]+'</svg></span>'}; }
 function courseUnlocked(c){ const m=c.id.match(/^level([2-6])$/); if(!m) return true; const prev=DATA.find(x=>x.id==='level'+(+m[1]-1)); return !!prev && courseProg(prev)[0]===prev.lessons.length; }
-function courseCard(c){ const [d,t] = courseProg(c), k = icoHTML(c.id), mins = c.lessons.reduce((s,l) => s + (l.min||0), 0), can=courseUnlocked(c);
- return '<button class="c open" style="'+k.st+'" data-c="'+c.id+'" '+(can?'':'disabled')+'>'+k.ic+'<span class="pill go">'+(d===t?'пройден ✓':(can?'открыт · бесплатно':'закрыт · завершите прошлый уровень'))+'</span><h3>'+esc(c.title)+'</h3><p>'+esc(c.tagline)+'</p><div class="meta"><span>'+t+' уроков</span><span>≈ '+Math.round(mins/6)/10+' ч с заданиями</span><span>видео · тест · задание</span></div>'+
-  '<div class="pb"><i style="width:'+Math.round(d/t*100)+'%"></i></div><div class="ft"><span>'+t+' уроков · '+d+' сдано</span><span>'+(d===t?'повторить →':(can?(d?'продолжить →':'начать →'):'🔒'))+'</span></div></button>'; }
+function courseCard(c){
+ const [d,t]=courseProg(c),k=icoHTML(c.id),mins=c.lessons.reduce((sum,l)=>sum+(l.min||0),0),can=courseUnlocked(c);
+ const pill=typeof window.NA_pill==='function'?window.NA_pill(c,d,t):(can?'открыт':'закрыт');
+ const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
+ const owned=pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ');
+ const paid=pill.toLowerCase().includes('1-й урок бесплатно')||owned;
+ const status=owned?'Куплен · доступ открыт':(paid?'Первый урок бесплатно':(d===t?'Завершён':(can?'Бесплатный курс':'Откроется после уровня '+(Number((c.id.match(/^level([2-6])$/)||[])[1]||1)-1))));
+ const priceLabel=paid?(owned?'В вашей библиотеке':'Платный курс'):'Бесплатно';
+ const launch=can?'<button class="btn s" type="button" data-c="'+esc(c.id)+'">'+(d===t?'Повторить курс':(d?'Продолжить →':'Начать'))+'</button>':'<button class="btn s g" type="button" disabled>🔒 Уровень закрыт</button>';
+ const buyHtml=buy?'<div class="na-catalog-card-buy">'+buy+'</div>':'';
+ const desc=c.result||c.tagline||'Практический курс Neura Academy.';
+ return '<article class="c na-catalog-course" style="'+k.st+'" data-catalog-card data-title="'+esc((c.title+' '+(c.tagline||'')+' '+(c.result||'')+' '+(c.forWhom||'')).toLowerCase())+'" data-kind="'+(paid?'paid':'free')+'" data-owned="'+(owned?'1':'0')+'" data-started="'+(d>0?'1':'0')+'" data-completed="'+(d===t?'1':'0')+'">'+
+ '<div class="na-catalog-card-top">'+k.ic+'<span class="na-catalog-price">'+esc(priceLabel)+'</span></div>'+
+ '<span class="pill go">'+esc(status)+'</span><h3>'+esc(c.title)+'</h3><p>'+esc(desc)+'</p>'+
+ '<div class="meta"><span>'+t+' уроков</span><span>≈ '+Math.round(mins/6)/10+' ч</span><span>'+Math.round(d/(t||1)*100)+'% пройдено</span></div>'+
+ '<div class="pb"><i style="width:'+Math.round(d/(t||1)*100)+'%"></i></div>'+
+ '<div class="na-catalog-card-actions">'+launch+buyHtml+'</div></article>';
+}
 function planCard(id){ const p = PLANNED[id] || {title:id, tagline:''};
  return '<div class="c" style="--ac1:#4b5563;--ac2:#374151">'+icoHTML('').ic+'<span class="pill">в разработке</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.tagline)+'</p></div>'; }
 function cardFor(id){ const c = DATA.find(x => x.id === id); return c ? courseCard(c) : planCard(id); }
@@ -949,7 +1000,7 @@ function renderMyCourses(){
  grid.innerHTML=shown.map(c=>{
   const [d,t]=courseProg(c),pct=t?Math.round(d/t*100):0,access=naCourseAccess(c,d,t),can=courseUnlocked(c)||access.owned;
   const levelNo=/^level([1-6])$/.exec(c.id),locked=!can;
-  const status=locked?'Закрыт · уровень '+levelNo[1]:(d===t?'Завершён':(access.owned?'Куплен · доступ открыт':(access.core?'В основной программе':(access.free?'Бесплатный курс':(access.started?'Начат · первый урок доступен':'Доступен')))));
+  const status=locked?(levelNo?'Закрыт · уровень '+levelNo[1]:'Доступ ограничен'):(d===t?'Завершён':(access.owned?'Куплен · доступ открыт':(access.core?'В основной программе':(access.free?'Бесплатный курс':(access.started?'Начат · первый урок доступен':'Доступен')))));
   const action=access.owned&&access.buy?access.buy:(access.paid&&!access.owned?access.buy:'');
   const courseAction=action?'<span class="na-course-extra">'+action+'</span>':'';
   const lockNote=locked?'<div class="na-my-course-lock">🔒 '+(levelNo?'Откроется после уровня '+(Number(levelNo[1])-1):'Доступ ограничен')+'</div>':'';
@@ -1039,10 +1090,33 @@ function renderCat(){
   return '<li class="'+(isDone(step)?'done':'')+'">'+cardFor(step)+'</li>';
  }).join('');
  $('allGrid').innerHTML = DATA.map(courseCard).join('');
+ renderCatalogCards();
 }
 $('lvl').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; grp = b.dataset.g; try { localStorage.setItem('na2_group', grp); } catch(e) {} renderCat(); });
 $('grid').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
 $('allGrid').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
+let catalogFilter='all';
+function renderCatalogCards(){
+ const grid=$('catalogGrid');if(!grid)return;
+ const q=($('catalogSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const cards=[...$('allGrid').querySelectorAll('[data-catalog-card]')];
+ let visible=0;
+ cards.forEach(card=>{
+  const matchText=!q||card.dataset.title.includes(q);
+  const key=catalogFilter;
+  const matchFilter=key==='all'||(key==='free'&&card.dataset.kind==='free')||(key==='paid'&&card.dataset.kind==='paid')||(key==='owned'&&card.dataset.owned==='1')||(key==='started'&&card.dataset.started==='1'&&card.dataset.completed!=='1')||(key==='completed'&&card.dataset.completed==='1');
+  card.hidden=!(matchText&&matchFilter);
+  if(!card.hidden)visible++;
+ });
+ grid.innerHTML='';
+ cards.forEach(card=>{if(!card.hidden)grid.appendChild(card.cloneNode(true));});
+ $('catalogEmpty').hidden=visible>0;
+ $('catalogResultCount').textContent=visible+' '+(visible===1?'курс':visible>=2&&visible<=4?'курса':'курсов');
+ document.querySelectorAll('[data-catalog-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.catalogFilter===catalogFilter)));
+}
+$('catalogSearch')?.addEventListener('input',renderCatalogCards);
+$('catalogFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-catalog-filter]');if(!b)return;catalogFilter=b.dataset.catalogFilter;renderCatalogCards();});
+$('catalogGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){e.stopPropagation();go(b.dataset.c);}});
 $('allBtn').onclick = () => { const h = $('allGrid').hidden = !$('allGrid').hidden; $('allBtn').textContent = h ? 'Показать все открытые курсы' : 'Скрыть список курсов'; };
 $('heroGo').onclick = () => go('level1');
 $('homeContinueBtn').onclick = e => { const b=e.currentTarget; go(b.dataset.course||'level1',b.dataset.lesson||null); };
@@ -1106,7 +1180,7 @@ function route(){
  if (changed) $('study').scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.addEventListener('hashchange', route);
-function rerender(){ renderCat(); renderHome(); renderMyCourses(); if (cur) renderStudy(); }
+function rerender(){ renderCat(); renderHome(); renderMyCourses(); renderCatalogCards(); if (cur) renderStudy(); }
 
 /* ---------- урок ---------- */
 function renderStudy(){
