@@ -390,6 +390,44 @@ textarea.code{font:14px/1.5 ui-monospace,Consolas,monospace}
 @media(max-width:600px){.na-save-status{top:78px;right:12px;padding:9px 12px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.na-save-status{transition:none}}
 
+
+/* NEURA APP SHELL — screen navigation; legacy sections remain in source */
+html,body{height:100%;min-height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+#top{position:relative;flex:0 0 auto}
+.na-viewport{flex:1 1 auto;min-height:0;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.na-viewport>section,.na-viewport>.w{display:none!important}
+body[data-app-screen="home"] #homeDashboard,
+body[data-app-screen="catalog"] #cat,
+body[data-app-screen="mentor"] #mentor,
+body[data-app-screen="profile"] #studentProfile,
+body[data-app-screen="lesson"] #study,
+body[data-app-screen="courses"] #naScreenCourses,
+body[data-app-screen="tasks"] #naScreenTasks{display:block!important}
+body[data-app-screen="lesson"] #study{max-width:none;width:100%;padding:18px 18px 54px;margin:0}
+body[data-app-screen="lesson"] #study:not(.on){display:none!important}
+body[data-app-screen="home"] #homeDashboard{min-height:100%;padding-top:34px}
+body[data-app-screen="catalog"] #cat,
+body[data-app-screen="mentor"] #mentor,
+body[data-app-screen="profile"] #studentProfile{min-height:100%;padding-top:34px}
+.na-app-placeholder{min-height:100%;padding:clamp(28px,6vw,72px) 20px;align-items:flex-start;justify-content:center}
+.na-placeholder-card{width:min(720px,100%);margin:0 auto;padding:clamp(22px,4vw,42px);border:1px solid rgba(156,170,220,.2);border-radius:24px;background:linear-gradient(145deg,rgba(20,29,58,.96),rgba(11,18,39,.97));box-shadow:0 22px 60px #02061755}
+.na-placeholder-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(139,92,246,.18);color:#c5b3ff;font-size:24px}
+.na-placeholder-kicker{margin:18px 0 7px;color:#a99aff;font-size:10px;font-weight:800;letter-spacing:.14em}
+.na-placeholder-card h1{margin:0 0 10px;font:700 clamp(25px,4vw,38px)/1.15 Manrope,sans-serif;color:#f6f7ff}
+.na-placeholder-card>p:not(.na-placeholder-kicker){max-width:570px;color:#aebbd9;font-size:14px;line-height:1.7}
+.na-placeholder-card .btn{margin-top:12px}
+footer{display:none!important}
+#links a.nav-active{color:#fff;background:linear-gradient(120deg,rgba(139,92,246,.24),rgba(59,130,246,.16));box-shadow:inset 0 0 0 1px rgba(167,139,250,.24)}
+@media(max-width:720px){
+ html,body{height:100%;height:100dvh}
+ .na-viewport{scrollbar-gutter:auto}
+ .top .links{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .top .links::-webkit-scrollbar{display:none}
+ .na-placeholder-card{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){.na-viewport{scroll-behavior:auto}}
+
 </style>
 <style id="otmetki-premium-refresh">
 
@@ -438,7 +476,12 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
  <div class="w nav">
   <span class="lg"><i>N</i><span>Neura Academy<small>Школа ИИ и цифровых технологий</small></span></span>
   <nav class="links" id="links" aria-label="Основная навигация">
-   <a href="#homeDashboard" class="nav-active">Главная</a><a href="#how">Обучение</a><a href="#cat">Каталог</a><a href="#mentor">ИИ-наставник</a><a href="https://t.me/otmetki_app_bot?start=community" target="_blank" rel="noopener">Сообщество</a>
+   <a href="#app-home" data-app-route="home" class="nav-active" aria-current="page">Главная</a>
+   <a href="#app-courses" data-app-route="courses">Мои курсы</a>
+   <a href="#app-catalog" data-app-route="catalog">Каталог</a>
+   <a href="#app-tasks" data-app-route="tasks">Задания</a>
+   <a href="#app-mentor" data-app-route="mentor">Наставник</a>
+   <a href="#app-profile" data-app-route="profile">Профиль</a>
   </nav>
   <div class="acts">
    <label class="nav-search" aria-label="Поиск по урокам"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input id="academySearch" type="search" placeholder="Поиск уроков..." autocomplete="off"></label>
@@ -450,7 +493,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
  </div>
 </header>
 
-<main>
+<main id="naViewport" class="na-viewport">
 <section id="homeDashboard" class="home-dashboard">
  <div class="home-wrap">
   <div class="home-welcome">
@@ -658,6 +701,12 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   </div>
  </div>
 </section>
+<section id="naScreenCourses" class="na-app-placeholder" aria-labelledby="naCoursesTitle">
+ <div class="na-placeholder-card"><span class="na-placeholder-icon">▦</span><p class="na-placeholder-kicker">NEURA ACADEMY · ОБУЧЕНИЕ</p><h1 id="naCoursesTitle">Мои курсы</h1><p>Здесь будет единое пространство ваших начатых, купленных и завершённых курсов. На этом этапе существующий каталог и учебные данные не переносились.</p><a class="btn" href="#app-catalog">Открыть каталог курсов →</a></div>
+</section>
+<section id="naScreenTasks" class="na-app-placeholder" aria-labelledby="naTasksTitle">
+ <div class="na-placeholder-card"><span class="na-placeholder-icon">✓</span><p class="na-placeholder-kicker">NEURA ACADEMY · ПРАКТИКА</p><h1 id="naTasksTitle">Мои задания</h1><p>Здесь появится единый список черновиков, отправленных работ и оценок. Существующая проверка заданий продолжает работать внутри уроков.</p><a class="btn g" href="#app-home">Вернуться на главную</a></div>
+</section>
 </main>
 
 <footer>
@@ -824,7 +873,7 @@ function renderProfile(){
  const show=localStorage.getItem('na_profile_show')!=='false';$('profileShowCompleted').checked=show;$('profileSmoothScroll').checked=localStorage.getItem('na_profile_smooth')!=='false';$('profileHistoryCount').textContent=done.length+' уроков';$('profileCompleted').hidden=!show;
  $('profileCompleted').innerHTML=done.length?done.slice().reverse().map(x=>'<div class="profile-completed-row"><span class="profile-completed-check">✓</span><span><b>'+esc(x.lesson.title)+'</b><small>'+esc(x.course.title)+' · Урок '+(x.index+1)+'</small></span><strong>'+(x.state.grade?'Оценка '+x.state.grade:'Сдано')+'</strong></div>').join(''):'<div class="profile-empty"><b>Здесь появятся ваши результаты</b><p>Завершите первый урок — и он отобразится в истории.</p></div>';
 }
-function openProfile(){renderProfile();$('studentProfile').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+function openProfile(){location.hash='app-profile';}
 $('profileLoginBtn').addEventListener('click',()=> $('loginBtn').click());
 $('profileShowCompleted').addEventListener('change',e=>{localStorage.setItem('na_profile_show',String(e.target.checked));$('profileCompleted').hidden=!e.target.checked;});
 $('profileSmoothScroll').addEventListener('change',e=>{localStorage.setItem('na_profile_smooth',String(e.target.checked));$('profileSettingsNote').textContent='Настройка сохранена.';});
@@ -871,16 +920,37 @@ function go(cid, lid){
  while (i > 0 && !unlocked(c, i)) i--;
  location.hash = c.id + '-' + c.lessons[i].id;
 }
+const APP_ROUTES = new Set(['home','courses','catalog','tasks','mentor','profile']);
+function setAppScreen(screen){
+ if (!APP_ROUTES.has(screen) && screen !== 'lesson') screen = 'home';
+ document.body.dataset.appScreen = screen;
+ document.querySelectorAll('#links [data-app-route]').forEach(link => {
+  const active = link.dataset.appRoute === screen;
+  link.classList.toggle('nav-active', active);
+  if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+ });
+ $('study').classList.toggle('on', screen === 'lesson');
+ if (screen === 'home') renderHome();
+ if (screen === 'profile') renderProfile();
+}
 function route(){
- const h = location.hash.slice(1), m = h.match(/^([a-z0-9]+)(?:-([a-z0-9]+))?$/);
+ const h = location.hash.slice(1);
+ const legacyScreens = {homeDashboard:'home',studentProfile:'profile',cat:'catalog',mentor:'mentor'};
+ const appMatch = h.match(/^app-(home|courses|catalog|tasks|mentor|profile)$/);
+ if (appMatch){ setAppScreen(appMatch[1]); return; }
+ if (legacyScreens[h]){ setAppScreen(legacyScreens[h]); return; }
+ const m = h.match(/^([a-z0-9]+)(?:-([a-z0-9]+))?$/);
  const c = m && DATA.find(x => x.id === m[1]);
- if (!c){ $('study').classList.remove('on'); renderHome(); return; }
+ if (!c){ setAppScreen('home'); return; }
  let i = m[2] ? c.lessons.findIndex(l => l.id === m[2]) : 0; if (i < 0) i = 0;
- if (!unlocked(c, i)){ if (!courseUnlocked(c)){ history.replaceState(null,'',location.pathname+location.search); cur=null; $('study').classList.remove('on'); renderCat(); return; } go(c.id); return; }
+ if (!unlocked(c, i)){
+  if (!courseUnlocked(c)){ history.replaceState(null,'',location.pathname+location.search); cur=null; setAppScreen('catalog'); renderCat(); return; }
+  go(c.id); return;
+ }
  const changed = cur !== c || curL !== i;
  if (changed) activePane = 'theory';
- cur = c; curL = i; renderStudy();
- if (changed) window.scrollTo({top: $('study').getBoundingClientRect().top + scrollY - 76, behavior:'smooth'});
+ cur = c; curL = i; setAppScreen('lesson'); renderStudy();
+ if (changed) $('study').scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.addEventListener('hashchange', route);
 function rerender(){ renderCat(); renderHome(); if (cur) renderStudy(); }
@@ -1205,8 +1275,9 @@ renderCat(); renderHome(); route();
  $('catN').textContent = CORE.length + ' уровней · ' + L + ' уроков';
  // шапка
  const top = $('top');
- const onScroll = () => top.classList.toggle('sc', scrollY > 10);
- addEventListener('scroll', onScroll, {passive: true}); onScroll();
+ const viewport = $('naViewport');
+ const onScroll = () => top.classList.toggle('sc', viewport ? viewport.scrollTop > 10 : false);
+ if (viewport) viewport.addEventListener('scroll', onScroll, {passive: true}); onScroll();
  $('burger').onclick = () => { const o = top.classList.toggle('open'); $('burger').setAttribute('aria-expanded', o); };
  $('links').addEventListener('click', e => { if (e.target.closest('a')) { top.classList.remove('open'); $('burger').setAttribute('aria-expanded', false); } });
   // Единая прокрутка для внутренних якорей в собственном scroll-контексте страницы.
