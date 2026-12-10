@@ -2015,8 +2015,55 @@ renderCat(); renderHome(); renderMyCourses(); route();
   const b = $('loginBtn'); if (b) { const label=b.querySelector('.profile-label'), avatar=b.querySelector('.profile-avatar'); if(label) label.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; else b.textContent=ME.logged_in ? (ME.name ? esc(ME.name).slice(0,18) : 'Мои курсы') : 'Профиль ученика'; if(avatar) avatar.textContent=ME.logged_in && ME.name ? ME.name.trim().charAt(0).toUpperCase() : 'У'; }
   syncProfileIdentity();
   mountTgWidget();
+  if (ME.logged_in) progSync();
  if (window.NA_rerender) NA_rerender();
  }
+ function progMerge(a, b){
+   a = (a && typeof a === 'object') ? a : {}; b = (b && typeof b === 'object') ? b : {};
+   const ca = a.c || {}, cb = b.c || {}, out = Object.assign({}, b, a, {c: {}});
+   Object.keys(Object.assign({}, ca, cb)).forEach(cid => {
+     const la = ca[cid] || {}, lb = cb[cid] || {}, o = {};
+     Object.keys(Object.assign({}, la, lb)).forEach(lid => {
+       const x = la[lid], y = lb[lid];
+       if (!x || !y){ o[lid] = x || y; return; }
+       const xa = Array.isArray(x.att) ? x.att : [], ya = Array.isArray(y.att) ? y.att : [];
+       const r = Object.assign({}, xa.length >= ya.length ? y : x, xa.length >= ya.length ? x : y);
+       r.passed = !!(x.passed || y.passed); r.grade = Math.max(x.grade || 0, y.grade || 0); r.quiz = Math.max(x.quiz || 0, y.quiz || 0);
+       r.audioDone = !!(x.audioDone || y.audioDone);
+       const pa = [x.passedAt, y.passedAt].filter(Boolean); if (pa.length) r.passedAt = Math.min.apply(null, pa);
+       r.att = xa.length >= ya.length ? xa : ya;
+       o[lid] = r;
+     });
+     out.c[cid] = o;
+   });
+   return out;
+ }
+ 
+ // Прогресс по аккаунту: при входе объединяем прогресс браузера с прогрессом на сервере (берём лучшее), дальше сохраняем на сервер
+ let progLast = '', progBusy = false;
+ function progSlim(S){ try { const o = JSON.parse(JSON.stringify(S)); Object.values(o.c || {}).forEach(c => Object.values(c).forEach(l => (l.att || []).forEach(a => { if (a.answer) a.answer = String(a.answer).slice(0, 500); }))); return o; } catch(e){ return S; } }
+ async function progSync(){
+  if (progBusy || !sid || !ME.logged_in) return; progBusy = true;
+  try {
+   let loc = {}; try { loc = JSON.parse(localStorage.getItem('na2_state') || '{}'); } catch(e) {}
+   const r = await fetch(API + '/school/progress', {headers: hdr()}); if (!r.ok) return;
+   const srv = (await r.json()).state;
+   const merged = progMerge(loc, srv || {});
+   const mj = JSON.stringify(merged), lj = JSON.stringify(loc);
+   if (mj !== lj){ try { localStorage.setItem('na2_state', mj); } catch(e) {} progLast = mj; location.reload(); return; }
+   if (!srv || JSON.stringify(progMerge(srv, merged)) !== JSON.stringify(srv)){
+    const pr = await fetch(API + '/school/progress', {method: 'POST', headers: Object.assign({'content-type': 'application/json'}, hdr()), body: JSON.stringify({state: progSlim(merged)})});
+    if (!pr.ok) return;
+   }
+   progLast = lj;
+  } catch(e) {} finally { progBusy = false; }
+ }
+ setInterval(() => {
+  if (!sid || !ME.logged_in || progBusy) return;
+  let raw = ''; try { raw = localStorage.getItem('na2_state') || ''; } catch(e) {}
+  if (raw && raw !== progLast){ progBusy = true; let st = {}; try { st = JSON.parse(raw); } catch(e) {}
+   fetch(API + '/school/progress', {method: 'POST', headers: Object.assign({'content-type': 'application/json'}, hdr()), body: JSON.stringify({state: progSlim(st)})}).then(r => { if (r.ok) progLast = raw; }).catch(() => {}).finally(() => { progBusy = false; }); }
+ }, 4000);
  window.NA_reload = refresh;
  // подписка на закрытую группу: на телефоне открываем Telegram, на компьютере веб-страницу оплаты
  { const sl = $("subLink"); if (sl && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) sl.href = sl.dataset.tg; }
