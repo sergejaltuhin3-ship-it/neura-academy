@@ -467,121 +467,70 @@ footer{display:none!important}
 @media(prefers-reduced-motion:reduce){.na-viewport{scroll-behavior:auto}}
 
 
-/* Шаг 1: точечная оболочка первого урока — не влияет на остальные маршруты. */
-#study.na-lesson-v2-active{max-width:1500px;padding-left:clamp(16px,3vw,42px);padding-right:clamp(16px,3vw,42px)}
-#study .na-lesson-v2{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr) minmax(230px,270px);gap:22px;align-items:start}
-#study .na-lesson-v2>.side{position:sticky;top:94px;max-height:calc(100vh - 112px);overflow:auto;scrollbar-width:thin}
-#study .na-lesson-v2 .side ol{max-height:42vh;overflow:auto;padding-right:4px;scrollbar-width:thin}
-#study .na-lesson-main{min-width:0}
-#study .na-lesson-hero{padding:clamp(20px,3vw,34px);border:1px solid rgba(167,139,250,.24);border-radius:26px;background:radial-gradient(ellipse at 92% 0%,rgba(99,102,241,.22),transparent 48%),linear-gradient(145deg,rgba(23,22,42,.96),rgba(12,13,24,.96));box-shadow:0 24px 65px -42px rgba(99,102,241,.8)}
-#study .na-lesson-hero-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b9adff;font-size:11px;font-weight:800;letter-spacing:.12em}
-#study .na-lesson-hero .les{margin-top:18px}
-#study .na-lesson-hero .lesson-crumb{color:var(--mut);font-size:12px;margin-bottom:12px}
-#study .na-lesson-hero .lesson-heading-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#study .na-lesson-hero .lesson-heading-row .m{font-size:13px}
-#study .na-lesson-hero .lesson-duration{font-size:12px;color:#d5ccff;background:rgba(139,92,246,.14);border:1px solid rgba(167,139,250,.22);border-radius:99px;padding:5px 10px}
-#study .na-lesson-hero h2{font:600 clamp(25px,3vw,38px)/1.16 var(--hf);letter-spacing:-.035em;margin:12px 0}
-#study .na-lesson-hero .goal{color:#c2c2d4;font-size:15px;line-height:1.7;margin:0}
-#study .na-lesson-course-progress{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin-top:22px}
-#study .na-lesson-course-progress div{display:grid;gap:2px}
-#study .na-lesson-course-progress span,#study .na-lesson-hero-progress span{color:var(--mut);font-size:12px}
-#study .na-lesson-course-progress b{font-size:13px}
-#study .na-lesson-course-progress>strong{font:600 20px var(--hf);color:#c4b5fd}
-#study .na-lesson-course-progress>i,#study .na-lesson-hero-progress>i{grid-column:1/-1;height:7px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
-#study .na-lesson-course-progress>i em,#study .na-lesson-hero-progress>i em{display:block;height:100%;border-radius:9px;background:var(--grad)}
-#study .na-lesson-hero-progress{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-#study .na-lesson-hero-progress b{font-size:13px}
-#study .na-lesson-material{margin:18px 0}
-#study .na-lesson-material .player{margin:0;min-height:250px}
-#study .na-lesson-material video{display:block;width:100%;max-height:440px;aspect-ratio:16/9;background:#050509;border-radius:20px}
-#study .na-lesson-cover{position:relative;isolation:isolate;overflow:hidden;min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:clamp(24px,4vw,44px);border:1px solid rgba(167,139,250,.25);border-radius:22px;background:radial-gradient(circle at 78% 38%,rgba(34,211,238,.17),transparent 24%),radial-gradient(circle at 70% 80%,rgba(139,92,246,.28),transparent 40%),linear-gradient(125deg,#17152b,#0b1020 72%)}
-#study .na-cover-orbit{position:absolute;z-index:-1;width:240px;height:240px;right:8%;top:50%;transform:translateY(-50%);border:1px solid rgba(167,139,250,.35);border-radius:50%;box-shadow:0 0 0 28px rgba(139,92,246,.045),0 0 0 58px rgba(34,211,238,.035)}
-#study .na-cover-spark{position:absolute;right:calc(8% + 92px);top:calc(50% - 45px);font-size:72px;color:#c4b5fd;text-shadow:0 0 35px rgba(167,139,250,.8)}
-#study .na-cover-label{font-size:10px;letter-spacing:.16em;color:#a5a1d9;font-weight:800}
-#study .na-lesson-cover strong{font:600 clamp(24px,3vw,34px)/1.2 var(--hf);max-width:440px}
-#study .na-lesson-cover small{color:#b4b5ca;max-width:390px}
-#study .na-lesson-goals{margin:0 0 16px}
-#study .na-lesson-goals article{grid-template-columns:38px minmax(0,1fr);padding:15px}
-#study .na-lesson-goals p{margin:3px 0 0}
-#study .na-lesson-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:22px 0 14px}
-#study .na-lesson-step{min-height:62px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--glass);color:var(--mut);cursor:pointer}
-#study .na-lesson-step.on{background:linear-gradient(135deg,rgba(139,92,246,.24),rgba(59,130,246,.13));border-color:rgba(167,139,250,.55);color:var(--ink)}
-#study .na-lesson-step span{font-weight:800;font-size:13px}
-#study .na-lesson-step small{font-size:10px;color:var(--dim)}
-#study .na-lesson-v2 .tabnav{display:none}
-#study .na-lesson-v2 .tabwrap{margin-top:0}
-#study .na-lesson-v2 .tabpane>.box:first-child{margin-top:0}
-#study .na-lesson-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px;padding:18px;border:1px solid rgba(167,139,250,.22);border-radius:18px;background:linear-gradient(110deg,rgba(139,92,246,.12),rgba(59,130,246,.07))}
-#study .na-lesson-next{min-width:220px;justify-content:space-between}
-#study .na-lesson-bottom>span{font-size:12px;color:var(--mut)}
-#study .na-lesson-rail{position:sticky;top:94px;display:grid;gap:14px;min-width:0}
-#study .na-lesson-rail .lesson-progress{margin:0}
-#study .na-lesson-mentor{border:1px solid var(--line);border-radius:18px;background:rgba(14,14,24,.76);overflow:hidden}
-#study .na-lesson-mentor>summary{display:flex;align-items:center;gap:11px;padding:14px;cursor:pointer;list-style:none}
-#study .na-lesson-mentor>summary::-webkit-details-marker{display:none}
-#study .na-lesson-mentor>summary>span:nth-child(2){display:grid;gap:2px;flex:1}
-#study .na-lesson-mentor>summary b{font-size:13px}
-#study .na-lesson-mentor>summary small{font-size:11px;color:var(--mut)}
-#study .na-lesson-mentor>summary>i{font-style:normal;color:var(--v2);font-size:20px}
-#study .na-lesson-mentor[open]>summary>i{transform:rotate(45deg)}
-#study .na-lesson-mentor>.mentor{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
-#study .na-lesson-mentor>.mentor-tools{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
-#study .na-lesson-mentor .mentor-quick-actions{display:grid;grid-template-columns:1fr 1fr}
-@media(max-width:1180px){#study .na-lesson-v2{grid-template-columns:220px minmax(0,1fr)}#study .na-lesson-rail{grid-column:2;position:static;grid-template-columns:1fr}#study .na-lesson-v2>.side{grid-row:1/3}}
-@media(max-width:760px){#study.na-lesson-v2-active{padding-left:12px;padding-right:12px}#study .na-lesson-v2{grid-template-columns:minmax(0,1fr);gap:14px}#study .na-lesson-v2>.side{position:static;max-height:none;grid-row:auto}#study .na-lesson-v2>.side ol{max-height:190px}#study .na-lesson-main{grid-row:2}#study .na-lesson-rail{grid-column:1;grid-row:3;position:static}#study .na-lesson-hero{padding:19px;border-radius:20px}#study .na-lesson-hero .lesson-heading-row{align-items:flex-start;flex-direction:column;gap:4px}#study .na-lesson-cover{min-height:220px;padding:22px}#study .na-cover-orbit{right:-60px;width:190px;height:190px}#study .na-cover-spark{right:25px;font-size:54px}#study .na-lesson-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#study .na-lesson-bottom{padding:14px}#study .na-lesson-next{width:100%}}
 
-/* l1001 follow-up: two-column workspace, compact lesson header and in-flow mentor. */
-#study .na-lesson-v2{display:grid;grid-template-columns:minmax(205px,235px) minmax(0,1fr);gap:22px;align-items:start}
-#study .na-lesson-v2>.side{position:sticky;top:94px;max-height:calc(100vh - 112px);overflow:auto;scrollbar-width:thin}
-#study .na-lesson-main{min-width:0}
-#study .na-lesson-hero{padding:clamp(18px,2.5vw,28px);border:1px solid rgba(167,139,250,.24);border-radius:22px;background:radial-gradient(ellipse at 92% 0%,rgba(99,102,241,.17),transparent 48%),linear-gradient(145deg,rgba(23,22,42,.96),rgba(12,13,24,.96))}
-#study .na-lesson-meta{font-size:11px;font-weight:800;letter-spacing:.12em;color:#b9adff}
-#study .na-lesson-meta span{padding:0 5px;color:var(--mut)}
-#study .na-lesson-hero .les h2{font:600 clamp(24px,2.7vw,35px)/1.16 var(--hf);letter-spacing:-.035em;margin:12px 0 8px}
-#study .na-lesson-hero .goal{color:#c2c2d4;font-size:14px;line-height:1.6;margin:0}
-#study .na-lesson-course-progress{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin-top:18px}
-#study .na-lesson-course-progress div{display:grid;gap:2px}
-#study .na-lesson-course-progress span{color:var(--mut);font-size:11px}
-#study .na-lesson-course-progress b{font-size:12px}
-#study .na-lesson-course-progress>strong{font:600 18px var(--hf);color:#c4b5fd}
-#study .na-lesson-course-progress>i{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
+/* Шаг 2: единая оболочка всех 165 уроков */
+#study.na-lesson-v2-active{max-width:1500px;padding:24px clamp(12px,2.4vw,34px) calc(112px + env(safe-area-inset-bottom));overflow-x:clip}
+#study .na-lesson-v2{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:20px;align-items:start;min-width:0}
+#study .na-lesson-v2>.side{position:sticky;top:90px;max-height:calc(100vh - 108px);overflow:auto;scrollbar-width:thin;min-width:0}
+#study .na-lesson-v2 .side ol{max-height:42vh;overflow:auto;padding-right:4px;scrollbar-width:thin}
+#study .na-lesson-main{min-width:0;width:100%}
+#study .na-lesson-hero{padding:clamp(16px,2.4vw,28px);border:1px solid rgba(167,139,250,.24);border-radius:24px;background:radial-gradient(ellipse at 92% 0%,rgba(99,102,241,.2),transparent 48%),linear-gradient(145deg,rgba(23,22,42,.96),rgba(12,13,24,.96));box-shadow:0 24px 65px -42px rgba(99,102,241,.8)}
+#study .na-lesson-meta{color:#b9adff;font-size:11px;font-weight:800;letter-spacing:.12em}
+#study .na-lesson-hero .les{margin-top:12px}
+#study .na-lesson-hero h2{font:600 clamp(24px,2.8vw,36px)/1.16 var(--hf);letter-spacing:-.035em;margin:8px 0}
+#study .na-lesson-hero .goal{color:#c2c2d4;font-size:14px;line-height:1.55;margin:0}
+#study .na-lesson-course-progress{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:12px}
+#study .na-lesson-course-progress div{display:grid;gap:1px}
+#study .na-lesson-course-progress span{color:var(--mut);font-size:10px}
+#study .na-lesson-course-progress b{font-size:11px}
+#study .na-lesson-course-progress>strong{font:600 15px var(--hf);color:#c4b5fd}
+#study .na-lesson-course-progress>i{grid-column:1/-1;height:4px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
 #study .na-lesson-course-progress>i em{display:block;height:100%;border-radius:9px;background:var(--grad)}
-#study .na-lesson-progress{margin:14px 0 0;padding:12px 14px}
-#study .na-lesson-progress ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 0;padding:0;list-style:none}
-#study .na-lesson-progress li{font-size:10px;line-height:1.35;color:var(--mut);padding-left:14px;position:relative}
+#study .na-lesson-progress{margin:9px 0 0;padding:8px 10px;border-radius:12px}
+#study .na-lesson-progress .progress-head{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+#study .na-lesson-progress .progress-head strong{font-size:12px}
+#study .na-lesson-progress .progress-track{height:3px;margin-top:5px}
+#study .na-lesson-progress ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 0;padding:0;list-style:none}
+#study .na-lesson-progress li{font-size:9px;line-height:1.25;color:var(--mut);padding-left:12px;position:relative;min-width:0}
 #study .na-lesson-progress li:before{content:'○';position:absolute;left:0}
 #study .na-lesson-progress li.done{color:#b7f7d5}
 #study .na-lesson-progress li.done:before{content:'✓'}
 #study .na-lesson-material{margin:12px 0}
-#study .na-lesson-material .player{margin:0}
-#study .na-lesson-material video{display:block;width:100%;max-height:440px;aspect-ratio:16/9;background:#050509;border-radius:18px}
-#study .na-lesson-cover{position:relative;isolation:isolate;overflow:hidden;min-height:112px;max-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;padding:16px 22px;border:1px solid rgba(167,139,250,.22);border-radius:16px;background:radial-gradient(circle at 82% 40%,rgba(34,211,238,.13),transparent 24%),linear-gradient(115deg,#17152b,#0b1020 72%)}
-#study .na-cover-orbit{position:absolute;z-index:-1;width:130px;height:130px;right:7%;top:50%;transform:translateY(-50%);border:1px solid rgba(167,139,250,.3);border-radius:50%;box-shadow:0 0 0 16px rgba(139,92,246,.04),0 0 0 32px rgba(34,211,238,.03)}
-#study .na-cover-spark{position:absolute;right:calc(7% + 48px);top:calc(50% - 26px);font-size:38px;color:#c4b5fd}
-#study .na-cover-label{font-size:9px;letter-spacing:.14em;color:#a5a1d9;font-weight:800}
-#study .na-lesson-cover strong{font:600 19px/1.2 var(--hf);max-width:440px}
-#study .na-lesson-cover small{font-size:10px;color:#b4b5ca}
-#study .na-lesson-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:18px 0 12px}
-#study .na-lesson-step{min-height:58px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;padding:9px 11px;border:1px solid var(--line2);border-radius:13px;background:var(--glass);color:var(--mut);cursor:pointer}
-#study .na-lesson-step.on{background:linear-gradient(135deg,rgba(139,92,246,.24),rgba(59,130,246,.13));border-color:rgba(167,139,250,.55);color:var(--ink)}
-#study .na-lesson-step span{font-weight:800;font-size:13px}
-#study .na-lesson-step small{font-size:10px;color:var(--dim)}
-#study .na-lesson-v2 .tabnav{display:none}
-#study .na-lesson-v2 .tabwrap{margin-top:0}
-#study .na-lesson-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;padding:16px;border:1px solid rgba(167,139,250,.24);border-radius:16px;background:linear-gradient(110deg,rgba(139,92,246,.13),rgba(59,130,246,.07))}
-#study .na-lesson-next{min-width:210px;justify-content:center;font-weight:800}
-#study .na-lesson-bottom>span{font-size:12px;color:var(--mut)}
-#study .na-lesson-mentor{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:rgba(14,14,24,.76);overflow:hidden}
-#study .na-lesson-mentor>summary{display:flex;align-items:center;gap:10px;padding:13px 15px;cursor:pointer;list-style:none}
-#study .na-lesson-mentor>summary::-webkit-details-marker{display:none}
-#study .na-lesson-mentor>summary b{font-size:13px}
-#study .na-lesson-mentor>summary .na-mentor-hint{font-size:11px;color:var(--mut);margin-left:auto}
-#study .na-lesson-mentor>summary>i{font-style:normal;color:var(--v2);font-size:18px}
-#study .na-lesson-mentor[open]>summary>i{transform:rotate(45deg)}
-#study .na-lesson-mentor>.mentor,#study .na-lesson-mentor>.mentor-tools{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
-#study .na-lesson-mentor .mentor-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:900px){#study .na-lesson-v2{grid-template-columns:205px minmax(0,1fr);gap:14px}#study .na-lesson-v2>.side{top:86px}}
-@media(max-width:680px){#study.na-lesson-v2-active{padding-left:12px;padding-right:12px}#study .na-lesson-v2{grid-template-columns:minmax(0,1fr)}#study .na-lesson-v2>.side{position:static;max-height:none}#study .na-lesson-progress ul{grid-template-columns:repeat(2,minmax(0,1fr))}#study .na-lesson-hero{padding:17px}#study .na-lesson-cover{min-height:112px;padding:13px 16px}#study .na-cover-orbit{right:-35px}#study .na-cover-spark{right:24px}#study .na-lesson-steps{grid-template-columns:repeat(2,minmax(0,1fr))}#study .na-lesson-next{width:100%}}
+#study .na-lesson-material .player{margin:0;min-width:0}
+#study .na-lesson-material video{display:block;width:100%;max-width:100%;max-height:440px;aspect-ratio:16/9;background:#050509;border-radius:18px}
+#study .na-lesson-cover{min-height:112px;max-height:140px;padding:14px 20px;border-radius:16px}
+#study .na-lesson-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px;margin:14px 0 10px}
+#study .na-lesson-step{min-width:0;min-height:52px;padding:8px 9px}
+#study .na-lesson-bottom{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 0;border-top:1px solid var(--line)}
+#study .na-lesson-next{min-width:190px;justify-content:space-between}
+#study .na-lesson-bottom>span{font-size:11px;color:var(--mut)}
+#study .na-lesson-mentor{margin-top:14px}
+#study .na-program-toggle,#study .na-program-close,#study .na-program-backdrop{display:none}
+@media(max-width:760px){
+ #study.na-lesson-v2-active{padding:14px 12px calc(118px + env(safe-area-inset-bottom));max-width:100%;overflow-x:clip}
+ #study .na-lesson-v2{display:block;width:100%;max-width:100%;min-width:0}
+ #study .na-lesson-v2>.side{display:none;position:fixed;z-index:1102;left:10px;top:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 20px));max-height:none;overflow:auto;border-radius:18px;background:rgba(13,13,24,.98);box-shadow:0 18px 60px rgba(0,0,0,.6);padding:14px}
+ #study.na-program-open .na-lesson-v2>.side{display:block}
+ #study .na-program-toggle{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 11px;border:1px solid rgba(167,139,250,.3);border-radius:10px;background:rgba(139,92,246,.13);color:#e7ddff;font:700 11px Manrope,sans-serif;cursor:pointer}
+ #study .na-program-close{display:block;margin:0 0 10px auto;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.05);color:var(--ink);font:600 11px Manrope,sans-serif}
+ #study .na-program-backdrop{display:none;position:fixed;z-index:1101;inset:0 0 calc(78px + env(safe-area-inset-bottom));width:100%;height:auto;border:0;background:rgba(0,0,0,.58)}
+ #study.na-program-open .na-program-backdrop{display:block}
+ #study .na-lesson-hero{padding:15px;border-radius:18px}
+ #study .na-lesson-hero h2{font-size:clamp(22px,6vw,29px)}
+ #study .na-lesson-hero .goal{font-size:13px;line-height:1.5}
+ #study .na-lesson-progress ul{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5px}
+ #study .na-lesson-progress li{font-size:9px}
+ #study .na-lesson-material video{border-radius:14px}
+ #study .na-lesson-cover{min-height:112px;max-height:140px;padding:13px 15px}
+ #study .na-lesson-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #study .na-lesson-step{min-height:48px}
+ #study .na-lesson-bottom{align-items:stretch}
+ #study .na-lesson-next{width:100%;min-width:0}
+ #study .na-lesson-bottom>span{line-height:1.45}
+ #study .na-lesson-mentor .mentor-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #study .na-lesson-main,#study .tabwrap,#study .tabpane,#study .box{min-width:0;max-width:100%}
+ #study pre{max-width:100%;overflow-x:auto}
+}
 </style>
 <style id="otmetki-premium-refresh">
 
@@ -1561,25 +1510,17 @@ function renderStudy(){
  const progressCard = '<section class="lesson-progress glass na-lesson-progress"><div class="progress-head"><b>Прогресс урока</b><strong>'+lessonPercent+'%</strong></div><div class="progress-track"><i style="width:'+lessonPercent+'%"></i></div><ul><li class="'+(st.audioDone?'done':'')+'">Объяснение прослушано</li><li class="'+(st.quiz>=2?'done':'')+'">Тест пройден</li><li class="'+(st.grade>=4?'done':'')+'">Задание оценено</li><li class="'+(st.passed?'done':'')+'">Урок завершён</li></ul></section>';
  const courseProgress = '<div class="na-lesson-course-progress"><div><span>Прогресс курса</span><b>'+d+' из '+t+' уроков сдано</b></div><strong>'+Math.round(d/(t||1)*100)+'%</strong><i><em style="width:'+Math.round(d/(t||1)*100)+'%"></em></i></div>';
  const mentorPanel = '<details class="na-lesson-mentor"><summary><span class="mentor-av">🧑‍🏫</span><b>Спросить наставника Артёма</b><span class="na-mentor-hint">Открыть помощь</span><i>＋</i></summary>'+mentor+mentorTools+'</details>';
- const isFirstLesson = c.id === 'level1' && les.id === 'l1001';
- if (isFirstLesson) {
-  const nextAction = st.passed ? (nx ? '<button type="button" class="btn na-lesson-next" data-go="'+nx.id+'">Продолжить <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="result">Продолжить <span>→</span></button>') : (qOk ? '<button type="button" class="btn na-lesson-next tabbtn" data-pane="task">Продолжить <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="quiz">Продолжить <span>→</span></button>');
-  const stepTabs = tabs.map(tb => {
-   const labels = {theory:'Изучить', practice:'Практика', task:'Задание', quiz:'Тест', result:'Результат'};
-   const stateLabel = tb[0] === activePane ? 'Сейчас' : (tb[0] === 'quiz' && qOk ? 'Пройдено' : (tb[0] === 'result' && st.passed ? 'Готово' : 'Перейти'));
-   return '<button class="tabbtn na-lesson-step' + (tb[0] === activePane ? ' on' : '') + '" data-pane="' + tb[0] + '"><span>' + (labels[tb[0]] || tb[1]) + '</span><small>' + stateLabel + '</small></button>';
-  }).join('');
-  const lessonMain = '<main class="lesson-main na-lesson-main"><div class="na-lesson-hero">'+header+courseProgress+progressCard+'</div><div class="na-lesson-material">'+videoBlock+'</div>'+flow+'<nav class="na-lesson-steps" aria-label="Этапы урока">'+stepTabs+'</nav>'+tabwrap+mentorPanel+'<div class="na-lesson-bottom">'+nextAction+'<span>'+(st.passed?'Отличная работа — урок завершён.':(qOk?'Тест пройден. Остался практический ответ.':'Пройдите материал и проверьте себя в тесте.'))+'</span></div></main>';
-  $('study').innerHTML = '<div class="ws lesson-layout na-lesson-v2">'+side+lessonMain+'</div>';
-  $('study').classList.add('on','na-lesson-v2-active');
- } else {
-  const outline = '<div class="lesson-outline glass"><h3>В этом уроке</h3><ol><li class="active">Введение · видео</li><li>Теория: основные понятия</li><li>Как это работает</li><li>Примеры из жизни</li>'+(les.practice?'<li>Практика: первые запросы</li>':'')+'<li>Практические задания</li><li>Тест и результат</li></ol></div>';
-  const mediaRow = '<div class="lesson-media-row">'+videoBlock+outline+'</div>';
-  const lessonMain = '<main class="lesson-main">'+header+mediaRow+goals+flow+tabnav+tabwrap+'</main>';
-  const mentorCol = '<aside class="lesson-right">'+progressCard+mentor+mentorTools+'</aside>';
-  $('study').innerHTML = '<div class="ws lesson-layout">'+side+lessonMain+mentorCol+'</div>';
-  $('study').classList.add('on');
- }
+
+ const nextAction = st.passed ? (nx ? '<button type="button" class="btn na-lesson-next" data-go="'+nx.id+'">Продолжить <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="result">Продолжить <span>→</span></button>') : (qOk ? '<button type="button" class="btn na-lesson-next tabbtn" data-pane="task">Продолжить <span>→</span></button>' : '<button type="button" class="btn na-lesson-next tabbtn" data-pane="quiz">Продолжить <span>→</span></button>');
+ const stepTabs = tabs.map(tb => {
+  const labels = {theory:'Изучить', practice:'Практика', task:'Задание', quiz:'Тест', result:'Результат'};
+  const stateLabel = tb[0] === activePane ? 'Сейчас' : (tb[0] === 'quiz' && qOk ? 'Пройдено' : (tb[0] === 'result' && st.passed ? 'Готово' : 'Перейти'));
+  return '<button class="tabbtn na-lesson-step' + (tb[0] === activePane ? ' on' : '') + '" data-pane="' + tb[0] + '"><span>' + (labels[tb[0]] || tb[1]) + '</span><small>' + stateLabel + '</small></button>';
+ }).join('');
+ const lessonMain = '<main class="lesson-main na-lesson-main"><div class="na-lesson-hero"><button type="button" class="na-program-toggle" id="naProgramToggle" aria-expanded="false" aria-controls="naProgramPanel">☰ Программа обучения</button>'+header+courseProgress+progressCard+'</div><div class="na-lesson-material">'+videoBlock+'</div>'+flow+'<nav class="na-lesson-steps" aria-label="Этапы урока">'+stepTabs+'</nav>'+tabwrap+mentorPanel+'<div class="na-lesson-bottom">'+nextAction+'<span>'+(st.passed?'Отличная работа — урок завершён.':(qOk?'Тест пройден. Остался практический ответ.':'Пройдите материал и проверьте себя в тесте.'))+'</span></div></main>';
+ $('study').innerHTML = '<div class="ws lesson-layout na-lesson-v2">'+side.replace('<aside class="side">','<aside class="side" id="naProgramPanel"><button type="button" class="na-program-close" id="naProgramClose">Закрыть программу ✕</button>')+'<button type="button" class="na-program-backdrop" id="naProgramBackdrop" aria-label="Закрыть программу"></button>'+lessonMain+'</div>';
+ $('study').classList.add('on','na-lesson-v2-active');
+
  bindStudy();
 }
 /* ---------- практикум: запрос к настоящей нейросети через шлюз школы ---------- */
@@ -1682,6 +1623,12 @@ function bindStudy(){
  const c = cur, les = c.lessons[curL], st = L(c.id, les.id);
  const showPane = (p) => { activePane = p; $('study').querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('on', x.dataset.pane===p)); $('study').querySelectorAll('.tabpane').forEach(s=>s.classList.toggle('show', s.dataset.pane===p)); const bar=$('study').querySelector('.tabnav'); if(bar) bar.scrollIntoView({behavior:'smooth',block:'start'}); };
  $('study').querySelectorAll('.tabbtn').forEach(b => b.onclick = () => showPane(b.dataset.pane));
+ const programToggle = $('naProgramToggle');
+ const closeProgram = () => { $('study').classList.remove('na-program-open'); if(programToggle) programToggle.setAttribute('aria-expanded','false'); };
+ if(programToggle) programToggle.onclick = () => { const open = $('study').classList.toggle('na-program-open'); programToggle.setAttribute('aria-expanded',String(open)); };
+ if($('naProgramClose')) $('naProgramClose').onclick = closeProgram;
+ if($('naProgramBackdrop')) $('naProgramBackdrop').onclick = closeProgram;
+
  $('study').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = c.id + '-' + b.dataset.go; });
  $('study').querySelectorAll('[data-course-go]').forEach(b => b.onclick = () => { const target=DATA.find(x=>x.id===b.dataset.courseGo); if(target && target.lessons && target.lessons[0]) location.hash=target.id+'-'+target.lessons[0].id; });
  $('study').querySelectorAll('[data-course-go]').forEach(b => b.onclick = () => { const target=DATA.find(x=>x.id===b.dataset.courseGo); if(target && target.lessons && target.lessons[0]) location.hash=target.id+'-'+target.lessons[0].id; });
