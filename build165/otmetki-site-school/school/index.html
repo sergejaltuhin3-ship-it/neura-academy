@@ -2414,6 +2414,19 @@ renderCat(); renderHome(); renderMyCourses(); route();
     {goal:'Шаг 5. Итог для пользователя', sample:'Добавь итог: ' + b.fin + '.', crit:['Описан итоговый результат или сообщение пользователю, например: ' + b.fin], build:'Добавь итог: ' + b.fin + '.'}
    ]});
  });
+
+ const POOL = [
+  {re:/пуст|nan|undefined|не заполн|валидац|проверк.*ввод|ввод.*проверк/, name:'нет проверки пустого ввода', say:'Пустые поля: при нажатии на кнопку без ввода на экране появляется NaN или undefined.', ok:'Пустые поля обрабатываются: показывается подсказка «заполните поле».', fix:'Всегда проверяйте ввод: при пустых полях показывайте понятное сообщение вместо ошибки.'},
+  {re:/подпис|названи|непонятн|надпис|что нажим|понятн/, name:'нет понятных подписей', say:'Подписи: у полей и кнопок нет понятных названий, непонятно, что нажимать.', ok:'У всех полей и кнопок есть понятные подписи.', fix:'Подписывайте каждое поле и кнопку простыми словами.'},
+  {re:/телефон|мобил|узк|адаптив|вылез|прокрутк|375/, name:'не адаптировано под телефон', say:'Телефон: на узком экране (375 пикселей) содержимое вылезает за границы, появляется горизонтальная прокрутка.', ok:'На узком экране всё помещается без прокрутки.', fix:'Проверяйте приложение на телефоне и добавляйте адаптивную вёрстку.'},
+  {re:/подтвержд|сообщен|уведомл|успех|обратн|сработал|готово/, name:'нет подтверждения действия', say:'Обратная связь: после действия пользователь не видит подтверждения, непонятно, сработало ли.', ok:'После действия показывается сообщение «Готово».', fix:'После каждого действия показывайте короткое подтверждение.'},
+  {re:/сброс|заново|очист|начать снова|обнул/, name:'нет кнопки сброса', say:'Сброс: нет кнопки «Начать заново», чтобы очистить данные.', ok:'Есть кнопка «Начать заново», она очищает данные.', fix:'Дайте пользователю способ вернуться к началу.'},
+  {re:/огранич|длин|максимал|символ|лимит/, name:'нет ограничений ввода', say:'Ограничения: поле принимает слишком длинный текст и любые символы без ограничений.', ok:'Длина ввода ограничена, лишнее отсекается.', fix:'Ограничивайте длину и тип ввода: это защита и от ошибок, и от злоупотреблений.'}
+ ];
+ STANDS.filter(x => x.kind === 'build').forEach((x, i) => {
+  if (x.issues) return; const ids = x.pool || [i % 6, (i + 2) % 6, (i + 4) % 6]; x.issues = ids.map(k => POOL[k]); x.fixes = {1: x.issues[0].fix, 2: x.issues[1].fix, 3: x.issues[2].fix};
+  x.msgs = {intro:'Приложение собрано. Вот результат пробного запуска от ИИ-тестировщика (он описан внизу страницы). Прочитайте его как заказчик и напишите своими словами, что нужно исправить в приложении.', allok:'Нет, «всё нормально» не подходит: в пробном запуске есть замечания. Прочитайте отчёт внизу страницы и напишите, что исправить.', hint1:'Не вижу, какое замечание вы имеете в виду. Опишите, что именно нужно исправить в приложении.', hint2:'Подсказка: прочитайте отчёт «Пробный запуск» внизу страницы: там три замечания. Напишите по каждому, как исправить.', next:'Все замечания учтены, приложение готово.'};
+ });
  STANDS.sort((a, b) => a.mods[0].localeCompare(b.mods[0], undefined, {numeric: true}));
 
  function stepsOf(st){
@@ -2427,6 +2440,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  let stepI = 0, standDone = false;
 
  const isB = st => st.kind === 'build' || st.kind === 'project' || st.kind === 'photo';
+ const isR = st => st.kind === 'project' || st.kind === 'photo' || (st.kind === 'build' && !!st.issues);
  let proj = {phase:'req', fixed:[], tries:0, domain:'', recs:[]};
  const SRV_IP = '203.0.113.10', TAKEN = ['google.com','yandex.ru','sber.ru','vk.com','mail.ru','ya.ru'];
  const CSPM = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:">';
@@ -2435,11 +2449,11 @@ renderCat(); renderHome(); renderMyCourses(); route();
   return CSPM + String(code || '') + patch;
  }
  function teach(t, ok){ const tc = $('pzTeach'); tc.hidden = false; tc.className = 'note ' + (ok ? 'ok' : 'no'); tc.textContent = t; }
- function projPhases(){ const ph = curStand().kind === 'photo'; const P = ph ? ['req','bugs','done'] : ['req','bugs','domain','dns','done']; const L = ph ? ['Запрос к ИИ','Проверка результата','Сдача'] : ['Запросы к ИИ','Проверка сайта на ошибки','Покупка домена','Настройка DNS','Сдача']; const i = P.indexOf(proj.phase); return '<b>Этапы проекта</b><ol>' + L.map((x, k) => '<li class="' + (k < i ? 'done' : (k === i ? 'cur' : '')) + '">' + (k < i ? '✓ ' : '') + x + '</li>').join('') + '</ol>'; }
+ function projPhases(){ const ph = curStand().kind !== 'project'; const P = ph ? ['req','bugs','done'] : ['req','bugs','domain','dns','done']; const L = ph ? ['Запросы к ИИ','Проверка результата','Сдача'] : ['Запросы к ИИ','Проверка сайта на ошибки','Покупка домена','Настройка DNS','Сдача']; const i = P.indexOf(proj.phase); return '<b>Этапы проекта</b><ol>' + L.map((x, k) => '<li class="' + (k < i ? 'done' : (k === i ? 'cur' : '')) + '">' + (k < i ? '✓ ' : '') + x + '</li>').join('') + '</ol>'; }
  function setCtl(on){ $('pzIn').hidden = !on; $('pzSend').hidden = !on; $('pzEx').hidden = !on; }
  function renderProj(){
   const box = $('pzProj'); if (!box) return; const st = curStand();
-  if ((st.kind !== 'project' && st.kind !== 'photo') || proj.phase === 'req'){ box.hidden = true; box.innerHTML = ''; setCtl(true); $('pzAddr').hidden = true; return; }
+  if (!isR(st) || proj.phase === 'req'){ box.hidden = true; box.innerHTML = ''; setCtl(true); $('pzAddr').hidden = true; return; }
   box.hidden = false; $('pzSteps').innerHTML = projPhases();
   let h = '';
   if (proj.phase === 'bugs'){
@@ -2452,7 +2466,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
    setCtl(false);
    h = '<div class="pz-out"><b>Настройка DNS для ' + esc(proj.domain) + '</b><p>Хостинг выдал адрес сервера: <b>' + SRV_IP + '</b>. Пропишите записи так, чтобы домен и www вели на ваш сайт.</p><div class="pz-row"><select id="pzRT" aria-label="Тип записи"><option>A</option><option>CNAME</option><option>TXT</option></select><input id="pzRN" placeholder="Имя: @ или www" size="12" aria-label="Имя записи"><input id="pzRV" placeholder="Значение" size="22" aria-label="Значение записи"><button type="button" class="btn g s" data-act="addrec">Добавить запись</button></div><table><tr><th>Тип</th><th>Имя</th><th>Значение</th><th></th></tr>' + (proj.recs.length ? proj.recs.map((r, i) => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td><button type="button" class="btn g s" data-act="delrec" data-i="' + i + '">×</button></td></tr>').join('') : '<tr><td colspan="4">Записей пока нет</td></tr>') + '</table><div class="pz-row" style="margin-top:8px"><button type="button" class="btn s" data-act="chkdns">Проверить DNS</button></div></div>';
   } else if (proj.phase === 'done'){
-   setCtl(false); h = curStand().kind === 'photo' ? '<div class="pz-out"><b>✓ Задание сдано</b><p>Вы проверили результат нейросети, нашли все недостатки и знаете, как переписать запрос.</p></div>' : '<div class="pz-out"><b>✓ Задание сдано</b><p>Вы прошли весь путь: запросы к ИИ, проверка и исправление ошибок, покупка домена и настройка DNS. Сайт открывается по адресу ' + esc(proj.domain) + '.</p></div>';
+   setCtl(false); h = curStand().kind !== 'project' ? '<div class="pz-out"><b>✓ Задание сдано</b><p>Вы проверили результат работы нейросети, нашли все замечания и знаете, как их исправлять.</p></div>' : '<div class="pz-out"><b>✓ Задание сдано</b><p>Вы прошли весь путь: запросы к ИИ, проверка и исправление ошибок, покупка домена и настройка DNS. Сайт открывается по адресу ' + esc(proj.domain) + '.</p></div>';
   }
   box.innerHTML = h;
  }
@@ -2461,7 +2475,12 @@ renderCat(); renderHome(); renderMyCourses(); route();
   const esc2 = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   return CSPM + '<body style="margin:0;font-family:sans-serif;background:linear-gradient(135deg,#312e81,#7c3aed);color:#fff;padding:16px"><div style="background:rgba(255,255,255,.12);border-radius:14px;padding:16px;text-align:center"><div style="font-size:54px">🖼</div><b>Условный результат (картинка не генерируется)</b><p style="opacity:.85;margin:6px 0 0">Запрос: «' + esc2(q).slice(0, 200) + '»</p></div><ul style="line-height:1.7;margin-top:12px">' + base.map(b => '<li>' + (fixed.indexOf(b[0]) >= 0 ? '✅ ' + b[2] : '⚠ ' + b[1]) + '</li>').join('') + '</ul></body>';
  }
- function viewFor(st, fixed){ return st.kind === 'photo' ? photoHTML(lastCode, fixed) : projHTML(lastCode, fixed); }
+ function reviewHTML(code, fixed, st){
+  const L = st.issues.map((x, i) => (fixed.indexOf(i + 1) >= 0 ? '✅ ' + x.ok : '⚠ ' + x.say));
+  const patch = '<script>(function(){var L=' + JSON.stringify(L).replace(/</g, '\\u003c') + ',d=document,p=d.createElement("div");p.style.cssText="margin:14px;padding:12px;border-radius:12px;background:#111827;color:#e5e7eb;font:14px/1.6 sans-serif";var h=d.createElement("b");h.textContent="Пробный запуск (ИИ-тестировщик)";p.appendChild(h);L.forEach(function(t){var q=d.createElement("div");q.textContent=t;p.appendChild(q)});d.body.appendChild(p)})();<\/script>';
+  return CSPM + String(code || '') + patch;
+ }
+ function viewFor(st, fixed){ return st.kind === 'photo' ? photoHTML(lastCode, fixed) : (st.kind === 'build' ? reviewHTML(lastCode, fixed, st) : projHTML(lastCode, fixed)); }
  function showSite(){ $('pzPrev').srcdoc = projHTML(lastCode, [1,2,3]); }
  function startBugs(){ const st = curStand(); proj.phase = 'bugs'; proj.fixed = []; proj.tries = 0; $('pzPrev').srcdoc = viewFor(st, proj.fixed); $('pzOut').hidden = true; $('pzAddr').hidden = true; teach(st.msgs.intro, true); renderProj(); $('pzNote').textContent = 'Опишите найденные ошибки.'; }
  function bugSend(q){
@@ -2474,7 +2493,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
   $('pzPrev').srcdoc = viewFor(st, proj.fixed); $('pzIn').value = '';
   const names = hit.map(i => IS[i - 1].name).join(', ') + (st.fixes ? '. ' + hit.map(i => st.fixes[i]).join(' ') : '');
   if (proj.fixed.length >= 3){
-   if (st.kind === 'photo'){ proj.phase = 'done'; renderProj(); teach('✓ Принято: ' + names + ' ' + M.next, true); const r = $('pzStandRes'); r.hidden = false; r.className = 'note ok'; r.textContent = '✓ Задание сдано: вы проверили результат нейросети и нашли все недостатки (картинка не генерировалась, это симуляция).'; return; }
+   if (st.kind !== 'project'){ proj.phase = 'done'; renderProj(); teach('✓ Принято: ' + names + ' ' + M.next, true); const r = $('pzStandRes'); r.hidden = false; r.className = 'note ok'; r.textContent = st.kind === 'photo' ? '✓ Задание сдано: вы проверили результат нейросети и нашли все недостатки (картинка не генерировалась, это симуляция).' : '✓ Задание сдано: приложение собрано по вашим запросам, пробный запуск проверен, замечания учтены.'; return; }
    proj.phase = 'domain'; teach('✓ Принято и исправлено: ' + names + '. ' + M.next, true); renderProj(); $('pzNote').textContent = 'Дальше: покупка домена.';
   } else { teach('✓ Принято: ' + names + '. Осталось недостатков: ' + (3 - proj.fixed.length) + '. Проверьте результат ещё раз.', true); renderProj(); }
  }
@@ -2519,7 +2538,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  function pick(){ let k = ''; try { k = localStorage.getItem('na2_lastLesson') || ''; } catch(e) {} if (!find(k)){ const c0 = all()[0]; k = c0 ? c0.id + '|' + c0.lessons[0].id : ''; } key = k; $('pzLesson').value = k; const fl = find(k), md = fl && fl.l.moduleId; const hit = md && STANDS.find(x => x.mods.indexOf(String(md)) >= 0); if ($('pzStand')) $('pzStand').value = (hit || STANDS.find(x => x.mods[0].charAt(0) === ((k.match(/^level(\d)/) || [])[1] || '')) || STANDS[0]).id; if ($('pzStandBox')) $('pzStandBox').dataset.exact = hit ? '1' : ''; if (mode === 'stand') showStand(); else ex(); }
  function ex(){
   const f = find(key); if (!f) return; const t = f.l.title; const tk = f.l.task || {};
-  if (mode === 'stand'){ const st = curStand(), sp = stepsOf(st)[Math.min(stepI, stepsOf(st).length - 1)]; if ((st.kind === 'project' || st.kind === 'photo') && proj.phase !== 'req'){ $('pzEx').innerHTML = ''; return; } $('pzEx').innerHTML = standDone ? '' : '<button type="button" class="btn g s" data-i="0">Образец запроса: ' + esc(sp.sample) + '</button>'; $('pzEx')._l = [sp.sample]; return; }
+  if (mode === 'stand'){ const st = curStand(), sp = stepsOf(st)[Math.min(stepI, stepsOf(st).length - 1)]; if (isR(st) && proj.phase !== 'req'){ $('pzEx').innerHTML = ''; return; } $('pzEx').innerHTML = standDone ? '' : '<button type="button" class="btn g s" data-i="0">Образец запроса: ' + esc(sp.sample) + '</button>'; $('pzEx')._l = [sp.sample]; return; }
   const list = mode === 'app' ? ['Сделай калькулятор по теме «' + t + '»: простая форма, кнопка и красивый результат.', 'Сделай чек-лист для урока «' + t + '» с галочками и счётчиком выполненного.', 'Сделай мини-тест из 3 вопросов по теме «' + t + '» с подсчётом баллов.'] :
    mode === 'image' ? ['Иллюстрация к теме «' + t + '»: светлый современный стиль, без текста на картинке.', 'Обложка для курса про нейросети, фиолетовые тона, минимализм.'] :
    ['Объясни тему «' + t + '» простыми словами и приведи 2 примера.', 'Составь запрос к ИИ по формуле «роль, задача, контекст, формат» для темы «' + t + '».', tk.title ? 'Дай план выполнения задания «' + tk.title + '» по шагам, не решая его целиком.' : 'Придумай 3 упражнения по теме «' + t + '».'];
@@ -2527,13 +2546,13 @@ renderCat(); renderHome(); renderMyCourses(); route();
  }
  function curStand(){ const id = $('pzStand') && $('pzStand').value; return STANDS.find(x => x.id === id) || STANDS[0]; }
  function showStand(){ const st = curStand(); $('pzStandInfo').innerHTML = '<b>' + esc(st.title) + '</b><br>Блок ' + st.mods.join(' и ') + '. ' + esc(st.sit) + '<br><small>Это безопасная симуляция внутри изолированного окна: настоящего вредоносного кода и доступа к вашим данным нет.</small>' + ($('pzStandBox').dataset.exact ? '' : '<br><small>Для блока вашего урока отдельного стенда пока нет, выбран ближайший по теме. Любой другой стенд можно выбрать в списке.</small>'); $('pzStandRes').hidden = true; $('pzPrevWrap').hidden = false; $('pzPrevT').textContent = 'Стенд и ваше приложение'; stepI = 0; standDone = false; lastCode = ''; $('pzTeach').hidden = true; proj = {phase:'req', fixed:[], tries:0, domain:'', recs:[]}; $('pzAddr').hidden = true; $('pzIn').placeholder = 'Опишите, что хотите получить. Не пишите личные данные и пароли.'; $('pzPrev').srcdoc = isB(st) ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'"><body style="font-family:sans-serif;color:#666;padding:20px">Здесь появится ваше приложение по шагам.</body>' : standHTML(st, ''); renderSteps(); renderProj(); ex(); }
- function renderSteps(){ const st = curStand(), ss = stepsOf(st); if ((st.kind === 'project' || st.kind === 'photo') && proj.phase !== 'req'){ $('pzSteps').innerHTML = projPhases(); return; } $('pzSteps').innerHTML = '<b>Пошаговое задание</b> (шаг ' + Math.min(stepI + 1, ss.length) + ' из ' + ss.length + ')<ol>' + ss.map((x, i) => '<li class="' + (i < stepI ? 'done' : (i === stepI ? 'cur' : '')) + '">' + (i < stepI ? '✓ ' : '') + esc(x.goal.replace(/^Шаг \d+\.\s*/, '')) + '</li>').join('') + '</ol>' + (standDone ? '' : '<p class="hint">Сейчас: ' + esc(ss[stepI].goal) + '. Напишите запрос по образцу своими словами. Если запрос слабый, учитель объяснит, что исправить, и ничего не создаст.</p>'); }
+ function renderSteps(){ const st = curStand(), ss = stepsOf(st); if (isR(st) && proj.phase !== 'req'){ $('pzSteps').innerHTML = projPhases(); return; } $('pzSteps').innerHTML = '<b>Пошаговое задание</b> (шаг ' + Math.min(stepI + 1, ss.length) + ' из ' + ss.length + ')<ol>' + ss.map((x, i) => '<li class="' + (i < stepI ? 'done' : (i === stepI ? 'cur' : '')) + '">' + (i < stepI ? '✓ ' : '') + esc(x.goal.replace(/^Шаг \d+\.\s*/, '')) + '</li>').join('') + '</ol>' + (standDone ? '' : '<p class="hint">Сейчас: ' + esc(ss[stepI].goal) + '. Напишите запрос по образцу своими словами. Если запрос слабый, учитель объяснит, что исправить, и ничего не создаст.</p>'); }
  function setMode(m){ mode = m; $('pzStandBox').hidden = m !== 'stand'; if (m === 'stand') showStand(); else { setCtl(true); $('pzProj').hidden = true; $('pzAddr').hidden = true; $('pzPrevWrap').hidden = true; $('pzPrevT').textContent = 'Предпросмотр приложения'; $('pzStandRes').hidden = true; } document.querySelectorAll('#pzModes button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('pzSend').textContent = m === 'image' ? '🎨 Нарисовать' : (m === 'app' ? '🧩 Создать приложение' : (m === 'stand' ? '🧪 Создать приложение для стенда' : 'Отправить нейросети')); ex(); }
  const sid = () => { let id = ''; try { id = localStorage.getItem('na2_sid') || ''; if (!id){ id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('na2_sid', id); } } catch(e) { id = 'anon' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); } return id; };
  const clean = h => String(h).replace(/```(?:html)?/gi, '').trim();
 
  async function standSend(q){
-  const st = curStand(), ss = stepsOf(st), sp = ss[stepI], note = $('pzNote'), tc = $('pzTeach'); if ((st.kind === 'project' || st.kind === 'photo') && proj.phase !== 'req'){ if (proj.phase === 'bugs') bugSend(q); return; } if (standDone){ note.textContent = 'Задание уже выполнено. Выберите другой стенд или начните заново.'; return; }
+  const st = curStand(), ss = stepsOf(st), sp = ss[stepI], note = $('pzNote'), tc = $('pzTeach'); if (isR(st) && proj.phase !== 'req'){ if (proj.phase === 'bugs') bugSend(q); return; } if (standDone){ note.textContent = 'Задание уже выполнено. Выберите другой стенд или начните заново.'; return; }
   $('pzSend').disabled = true; note.textContent = 'Учитель проверяет запрос…'; tc.hidden = true;
   let ok = false, hint = '';
   try {
@@ -2556,7 +2575,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
    $('pzOut').hidden = false; $('pzOut').textContent = lastCode;
    $('pzPrev').srcdoc = isB(st) ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:">' + lastCode : standHTML(st, lastCode);
    stepI++; $('pzIn').value = '';
-   if (stepI >= ss.length && st.kind === 'project'){ stepI = ss.length; startBugs(); renderSteps(); $('pzSend').disabled = false; return; }
+   if (stepI >= ss.length && isR(st)){ stepI = ss.length; startBugs(); renderSteps(); $('pzSend').disabled = false; return; }
    if (stepI >= ss.length){ standDone = true; if (st.kind === 'build'){ const r2 = $('pzStandRes'); r2.hidden = false; r2.className = 'note ok'; r2.textContent = '✓ Задача решена: все шаги приняты, приложение собрано.'; note.textContent = 'Готово.'; } else { note.textContent = 'Все шаги приняты, проверяем результат на стенде…'; } }
    else note.textContent = 'Шаг выполнен. Дальше: ' + ss[stepI].goal;
    renderSteps(); ex();
