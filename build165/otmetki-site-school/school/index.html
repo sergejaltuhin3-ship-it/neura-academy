@@ -1120,23 +1120,24 @@ function renderCourseDetail(){
  const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
  const pill=typeof window.NA_pill==='function'?window.NA_pill(c,done,total):'';
  const pricePart=pill.includes('·')?pill.split('·').slice(1).join('·').trim():'';
+ const paid=meta?!!meta.paid:pill.includes('1-й урок бесплатно');
  const priceText=pricePart&&pricePart!=='платный'?pricePart:(c.price==='бесплатно'?'Бесплатно':(typeof c.price==='number'?'': 'Стоимость указана при оформлении'));
- const buyBox=document.createElement('div');buyBox.innerHTML=buy;
- const buyLink=buyBox.querySelector('a[href]');
  const owned=meta?!!meta.owned:buy.includes('Обновить доступ');
  const locked=c.lessons.some(l=>l.locked);
  const modules=Array.isArray(c.modules)?c.modules:[];
  const lessonRows=c.lessons.map((l,i)=>'<li><span class="na-course-detail-num">'+(i+1)+'.</span><span><b>'+esc(l.title)+'</b><small>'+(l.min?l.min+' мин · ':'')+(l.goal?esc(l.goal):'Практический урок')+'</small></span></li>').join('');
  const moduleHtml=modules.length?modules.map(m=>'<div class="na-course-detail-module"><b>'+esc(m.title)+'</b><small>'+m.lessonIds.length+' уроков</small></div>').join(''):'';
  const features=['Видеоматериалы и объяснение темы','Пошаговая практика по теме урока','Тест для проверки понимания','Практическое задание и критерии проверки','Прогресс и результаты в личном кабинете'];
- const paymentInfo=locked?'После оплаты через Telegram-бот бот подтвердит покупку, откроет доступ к материалам курса и пришлёт ссылку в закрытый чат курса.':'Доступ к этому курсу открыт. Прогресс сохраняется в вашем учебном кабинете.';
- root.innerHTML='<div class="na-course-detail-hero"><span class="home-kicker">NEURA ACADEMY · КУРС</span><h1 id="naCourseDetailTitle">'+esc(c.title)+'</h1><p class="na-course-detail-lead">'+esc(c.tagline||c.result||'Практический курс Neura Academy.')+'</p><div class="na-course-detail-meta"><span>'+total+' уроков</span><span>Пройдено: '+done+' из '+total+'</span><span>'+(owned?'Доступ открыт':(locked?'Первый урок доступен бесплатно':'Бесплатный доступ'))+'</span></div></div>'+
+ const paymentInfo=owned?'Доступ к курсу открыт. Прогресс сохраняется в вашем учебном кабинете.':paid?'После оплаты вернитесь на эту страницу и нажмите «Обновить доступ» — курс откроется в вашем профиле.':'Для бесплатного курса оплата не требуется. Прогресс сохраняется в вашем учебном кабинете.';
+ const accessLabel=owned?'Доступ открыт':paid?'1-й урок бесплатно, далее после оплаты':locked?'Доступ откроется после предыдущего уровня':'Бесплатный доступ';
+ root.innerHTML='<div class="na-course-detail-hero"><span class="home-kicker">NEURA ACADEMY · КУРС</span><h1 id="naCourseDetailTitle">'+esc(c.title)+'</h1><p class="na-course-detail-lead">'+esc(c.tagline||c.result||'Практический курс Neura Academy.')+'</p><div class="na-course-detail-meta"><span>'+total+' уроков</span><span>Пройдено: '+done+' из '+total+'</span><span>'+accessLabel+'</span></div></div>'+
  '<div class="na-course-detail-layout"><div>'+
  '<section class="na-course-detail-panel"><h2>О курсе</h2><p>'+esc(c.forWhom||'Курс Neura Academy для практического освоения темы.')+'</p><p><b>Результат обучения:</b> '+esc(c.result||'Практический результат по итогам уроков курса.')+'</p></section>'+
  '<section class="na-course-detail-panel"><h2>Программа уроков</h2>'+(moduleHtml?'<div class="na-course-detail-modules">'+moduleHtml+'</div>':'')+'<ol class="na-course-detail-lessons">'+lessonRows+'</ol></section>'+
  '<section class="na-course-detail-panel"><h2>Что входит</h2><ul>'+features.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'+
  '</div><aside class="na-course-detail-buy"><span class="home-kicker">ДОСТУП К КУРСУ</span><div class="na-course-detail-price">'+(owned?'<span class="na-course-detail-owned">Доступ открыт ✓</span>':esc(priceText||'Цена в Telegram'))+'</div>'+
  (owned?'<p class="na-course-detail-note">Курс уже доступен в вашей библиотеке.</p>':(buy||'<p class="na-course-detail-note">Для уточнения стоимости и оформления откройте Telegram-бот.</p>'))+
+ (paid&&!owned?'<section class="na-course-detail-panel"><h2>Что будет после оплаты</h2><p class="na-course-detail-note">1. Кнопка покупки откроет Telegram-бота. 2. После подтверждения оплаты вернитесь на сайт. 3. Нажмите «Обновить доступ» в блоке курса — материалы откроются.</p></section>':'')+
  '<p class="na-course-detail-note">'+paymentInfo+'</p>'+
  (owned?'<button class="btn" type="button" data-detail-start="'+esc(c.id)+'">Перейти к обучению →</button>':'')+
  '</aside></div>';
@@ -1228,7 +1229,12 @@ function route(){
  const h = location.hash.slice(1);
  const legacyScreens = {homeDashboard:'home',studentProfile:'profile',cat:'catalog',mentor:'mentor'};
  const courseMatch=h.match(/^app-course-([a-z0-9]+)$/);
- if(courseMatch){detailCourseId=courseMatch[1];setAppScreen('course-detail');return;}
+ if(courseMatch){
+  const target=DATA.find(x=>x.id===courseMatch[1]);
+  if(target){detailCourseId=target.id;setAppScreen('course-detail');return;}
+  history.replaceState(null,'',location.pathname+location.search+'#app-catalog');
+  setAppScreen('catalog');renderCat();return;
+ }
  const appMatch = h.match(/^app-(home|courses|catalog|tasks|mentor|profile)$/);
  if (appMatch){ setAppScreen(appMatch[1]); return; }
  if (legacyScreens[h]){ setAppScreen(legacyScreens[h]); return; }
