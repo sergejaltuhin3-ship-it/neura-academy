@@ -375,11 +375,6 @@ border-radius: 21px;
 .win .big { color: var(--na-green); }
 .win button { margin-top: 12px; }
 
-button:focus-visible, textarea:focus-visible {
-outline: 2px solid var(--na-cyan);
-outline-offset: 3px;
-}
-
 /* RIGHT COLUMN */
 .lesson-right {
 min-width: 0;
