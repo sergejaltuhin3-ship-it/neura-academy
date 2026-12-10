@@ -605,6 +605,19 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 .profile-logout-btn[hidden]{display:none!important}
 @media(max-width:620px){.profile-identity{align-items:flex-start}.profile-identity .profile-login-btn,.profile-identity .profile-logout-btn{width:100%;justify-content:center}}
 </style>
+<style id="na-mobile-bottom-navigation">
+.na-mobile-nav{display:none}
+@media(max-width:720px){
+ .na-viewport{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ .na-mobile-nav{position:fixed;z-index:90;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(9,10,22,.94);border-top:1px solid rgba(190,190,255,.18);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)}
+ .na-mobile-nav a{min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#9fa8c6;text-decoration:none;transition:background .18s,color .18s}
+ .na-mobile-nav a>span{font:700 20px/1 Manrope,sans-serif}
+ .na-mobile-nav a>small{font:700 10px/1.2 Manrope,sans-serif;white-space:nowrap}
+ .na-mobile-nav a.active{color:#fff;background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(59,130,246,.18));box-shadow:inset 0 0 0 1px rgba(167,139,250,.25)}
+ .na-mobile-nav a:focus-visible{outline:2px solid #b8a4ff;outline-offset:-2px}
+}
+@media(prefers-reduced-motion:reduce){.na-mobile-nav a{transition:none}}
+</style>
 </head>
 <body>
 <div id="naToast" class="na-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -902,6 +915,13 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
  </div>
 </section>
 </main>
+<nav class="na-mobile-nav" id="naMobileNav" aria-label="Нижняя навигация">
+ <a href="#app-home" data-mobile-route="home"><span aria-hidden="true">⌂</span><small>Главная</small></a>
+ <a href="#app-courses" data-mobile-route="courses"><span aria-hidden="true">▤</span><small>Мои курсы</small></a>
+ <a href="#app-catalog" data-mobile-route="catalog"><span aria-hidden="true">▦</span><small>Каталог</small></a>
+ <a href="#app-tasks" data-mobile-route="tasks"><span aria-hidden="true">✓</span><small>Задания</small></a>
+ <a href="#app-profile" data-mobile-route="profile"><span aria-hidden="true">◎</span><small>Профиль</small></a>
+</nav>
 
 <footer>
  <div class="w">
@@ -1331,6 +1351,12 @@ const APP_ROUTES = new Set(['home','courses','catalog','tasks','mentor','profile
 function setAppScreen(screen){
  if (!APP_ROUTES.has(screen) && screen !== 'lesson') screen = 'home';
  document.body.dataset.appScreen = screen;
+ document.querySelectorAll('#naMobileNav [data-mobile-route]').forEach(link => {
+  const target=screen==='lesson'?'courses':(screen==='course-detail'?'catalog':screen);
+  const active=link.dataset.mobileRoute===target;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
  document.querySelectorAll('#links [data-app-route]').forEach(link => {
   const active = link.dataset.appRoute === (screen==='course-detail'?'catalog':screen);
   link.classList.toggle('nav-active', active);
