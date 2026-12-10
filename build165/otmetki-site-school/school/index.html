@@ -1182,14 +1182,14 @@ const ICO = {
 function icoHTML(id){ const k = ICO[id] || ['#8b5cf6','#3b82f6','<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'];
  return {st:'--ac1:'+k[0]+';--ac2:'+k[1], ic:'<span class="cic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+k[2]+'</svg></span>'}; }
 function levelMeta(c){ try { return typeof window.NA_courseMeta==='function' ? window.NA_courseMeta(c) : null; } catch(e){ return null; } }
-function courseUnlocked(c){ const m=c.id.match(/^level([2-6])$/); if(!m) return true; const mt=levelMeta(c); if(mt && mt.paid) return !!mt.owned; const prev=DATA.find(x=>x.id==='level'+(+m[1]-1)); return !!prev && courseProg(prev)[0]===prev.lessons.length; }
+function courseUnlocked(c){ const m=c.id.match(/^level(\d+)$/); if(!m||+m[1]<2) return true; const mt=levelMeta(c); if(mt && mt.paid) return !!mt.owned; if(c.authorOpen) return true; const prev=DATA.find(x=>x.id==='level'+(+m[1]-1)); return !!prev && courseProg(prev)[0]===prev.lessons.length; }
 function courseCard(c){
  const [d,t]=courseProg(c),k=icoHTML(c.id),mins=c.lessons.reduce((sum,l)=>sum+(l.min||0),0),can=courseUnlocked(c);
  const pill=typeof window.NA_pill==='function'?window.NA_pill(c,d,t):(can?'открыт':'закрыт');
  const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
  const meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
  const owned=meta?!!meta.owned:(pill.toLowerCase().includes('куплен')||buy.includes('Обновить доступ'));
- const core=/^level[1-6]$/.test(c.id);
+ const core=/^level\d+$/.test(c.id);
  const paid=(!core||!!(meta&&meta.paid))&&(meta?!!meta.paid:(pill.toLowerCase().includes('1-й урок бесплатно')||owned));
  const status=owned?'Куплен · доступ открыт':(paid?(core?'Платный уровень':'Первый урок бесплатно'):(d===t?'Завершён':(can?'Бесплатный курс':'Откроется после уровня '+(Number((c.id.match(/^level([2-6])$/)||[])[1]||1)-1))));
  const priceLabel=paid?(owned?'В вашей библиотеке':'Платный курс'):'Бесплатно';
@@ -1208,7 +1208,7 @@ function planCard(id){ const p = PLANNED[id] || {title:id, tagline:''};
 function cardFor(id){ const c = DATA.find(x => x.id === id); return c ? courseCard(c) : planCard(id); }
 function isDone(id){ const c = DATA.find(x => x.id === id); if (!c) return false; const [d,t] = courseProg(c); return d === t; }
 function homeResumeTarget(){
- const core = DATA.filter(x => /^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
+ const core = DATA.filter(x => /^level\d+$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
  const started = core.filter(c => c.lessons.some(l => { const st=L(c.id,l.id); return st.passed || (st.att||[]).length || st.quiz; }));
  let c = started.find(x => x.lessons.some(l => !L(x.id,l.id).passed));
  if (!c) c = core.find(x => courseUnlocked(x) && x.lessons.some(l => !L(x.id,l.id).passed));
@@ -1224,15 +1224,15 @@ function naCourseAccess(c,d,t){
  const meta = typeof window.NA_courseMeta === 'function' ? window.NA_courseMeta(c) : null;
  const owned = meta ? !!meta.owned : (buy.includes('Обновить доступ') || pill.includes('куплен'));
  const paid = meta ? !!meta.paid : (pill.includes('1-й урок бесплатно') || owned);
- const core = /^level[1-6]$/.test(c.id);
+ const core = /^level\d+$/.test(c.id);
  const free = c.price === 'бесплатно' || core;
  const started = c.lessons.some(l=>{const st=L(c.id,l.id);return st.passed||(st.att||[]).length||st.quiz;});
  return {pill,buy,owned,paid,core,free,started};
 }
 let naCourseFilter='all';
 function naMyCourses(){
- const core=DATA.filter(c=>/^level[1-6]$/.test(c.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
- const extras=DATA.filter(c=>!/^level[1-6]$/.test(c.id)).filter(c=>{
+ const core=DATA.filter(c=>/^level\d+$/.test(c.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
+ const extras=DATA.filter(c=>!/^level\d+$/.test(c.id)).filter(c=>{
   const [d,t]=courseProg(c),a=naCourseAccess(c,d,t);
   return a.owned || a.started || (a.free && c.price === 'бесплатно');
  });
@@ -1279,7 +1279,7 @@ function renderHomeCourses(){
  }).join('');
 }
 function renderHome(){
- const core=DATA.filter(x=>/^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
+ const core=DATA.filter(x=>/^level\d+$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5)));
  const total=core.reduce((n,c)=>n+c.lessons.length,0);
  const done=core.reduce((n,c)=>n+courseProg(c)[0],0);
  const pct=total?Math.round(done/total*100):0;
@@ -1326,7 +1326,7 @@ function renderHome(){
  $('homeAchievementList').innerHTML=badges.map(b=>'<div class="na-home-row"><span>'+(b[2]?'✓ ':'🔒 ')+b[0]+' '+b[1]+'</span><small>'+(b[2]?'Получено':'Впереди')+'</small></div>').join('');
 }
 function renderProfile(){
- const core=DATA.filter(c=>/^level[1-6]$/.test(c.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))),all=core.flatMap(c=>c.lessons.map((lesson,index)=>({course:c,lesson,index,state:L(c.id,lesson.id)}))),done=all.filter(x=>x.state.passed),grades=done.map(x=>Number(x.state.grade)||0).filter(Boolean),levels=core.filter(c=>courseProg(c)[0]===c.lessons.length).length;
+ const core=DATA.filter(c=>/^level\d+$/.test(c.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))),all=core.flatMap(c=>c.lessons.map((lesson,index)=>({course:c,lesson,index,state:L(c.id,lesson.id)}))),done=all.filter(x=>x.state.passed),grades=done.map(x=>Number(x.state.grade)||0).filter(Boolean),levels=core.filter(c=>courseProg(c)[0]===c.lessons.length).length;
  $('profileDone').textContent=done.length;$('profilePercent').textContent=Math.round(done.length/(all.length||1)*100)+'%';$('profileAverage').textContent=grades.length?(grades.reduce((a,b)=>a+b,0)/grades.length).toFixed(1).replace('.',','):'—';$('profileLevels').textContent=levels+' / '+core.length;
  const badges=[['✦','Первый шаг','Завершён первый урок',done.length>=1],['⚡','Вошли в ритм','Завершено 5 уроков',done.length>=5],['◈','Практик','Завершено 10 уроков',done.length>=10],['🏆','Первый уровень','Завершён уровень 1',levels>=1],['🚀','Мастер практики','Завершено 50 уроков',done.length>=50],['👑','Выпускник','Завершены все 165 уроков',done.length>=165]];
  $('profileAchievements').innerHTML=badges.map(a=>'<div class="profile-achievement '+(a[3]?'earned':'locked')+'"><span class="profile-achievement-icon">'+a[0]+'</span><span><b>'+a[1]+'</b><small>'+a[2]+'</small></span><em>'+(a[3]?'Получено':'Впереди')+'</em></div>').join('');
@@ -1404,7 +1404,7 @@ function renderCourseDetail(){
  const moduleHtml=modules.length?modules.map(m=>'<div class="na-course-detail-module"><b>'+esc(m.title)+'</b><small>'+m.lessonIds.length+' уроков</small></div>').join(''):'';
  const features=['Видеоматериалы и объяснение темы','Пошаговая практика по теме урока','Тест для проверки понимания','Практическое задание и критерии проверки','Прогресс и результаты в личном кабинете'];
  const paymentInfo=owned?'Доступ к курсу открыт. Прогресс сохраняется в вашем учебном кабинете.':paid?'После оплаты вернитесь на эту страницу и нажмите «Обновить доступ» — курс откроется в вашем профиле.':'Для бесплатного курса оплата не требуется. Прогресс сохраняется в вашем учебном кабинете.';
- const isLvl=/^level[2-6]$/.test(c.id);
+ const isLvl=/^level(?!1$)\d+$/.test(c.id);
  const accessLabel=owned?'Доступ открыт':paid?(isLvl?'Платный уровень: откроется после покупки':'1-й урок бесплатно, далее после оплаты'):locked?'Доступ откроется после предыдущего уровня':'Бесплатный доступ';
  root.innerHTML='<div class="na-course-detail-hero"><span class="home-kicker">NEURA ACADEMY · КУРС</span><h1 id="naCourseDetailTitle">'+esc(c.title)+'</h1><p class="na-course-detail-lead">'+esc(c.tagline||c.result||'Практический курс Neura Academy.')+'</p><div class="na-course-detail-meta"><span>'+total+' уроков</span><span>Пройдено: '+done+' из '+total+'</span><span>'+accessLabel+'</span></div></div>'+
  '<div class="na-course-detail-layout"><div>'+
@@ -1444,7 +1444,7 @@ function renderCatalogCards(){
  grid.innerHTML='';
  DATA.forEach(c=>{
   const [done,total]=courseProg(c);
-  const core=/^level[1-6]$/.test(c.id);
+  const core=/^level\d+$/.test(c.id);
   const meta=typeof window.NA_courseMeta==='function'?window.NA_courseMeta(c):null;
   const pill=typeof window.NA_pill==='function'?window.NA_pill(c,done,total):'';
   const buy=typeof window.NA_buyBtn==='function'?window.NA_buyBtn(c):'';
@@ -1561,17 +1561,17 @@ function rerender(){ renderCat(); renderHome(); renderMyCourses(); renderCatalog
 function renderStudy(){
  const c = cur, i = curL, les = c.lessons[i], st = L(c.id, les.id), [d,t] = courseProg(c);
   const levelIcons = ['✦','◈','⌘','⬡','⚡','♜'];
-  const levelNav = DATA.filter(x => /^level[1-6]$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))).map((x,k)=>{ const [done,total]=courseProg(x), can=unlocked(x,0), pct=total?Math.round(done/total*100):0, locked=!can && x.id!==c.id, reason=(levelMeta(x)||{}).paid?'Платный уровень: нажмите, чтобы купить и открыть.':'Уровень откроется после прохождения всех уроков предыдущего уровня.'; return '<button type="button" class="level-link '+(x.id===c.id?'active':'')+'" data-course-go="'+esc(x.id)+'" '+(can||(levelMeta(x)||{}).paid?'':'disabled')+(locked?' title="'+esc(reason)+'"':'')+'><span class="level-progress-ring" style="--level-progress:'+pct+'%"><span class="level-symbol">'+(locked?'🔒':levelIcons[k])+'</span></span><span class="level-copy"><b>Уровень '+(k+1)+'</b><small>'+esc(x.title.replace(/^Уровень \d+\.\s*/i,''))+'</small></span><span class="level-count">'+pct+'%</span></button>'; }).join('');
- const side = '<aside class="side"><div class="program-head"><b>Программа обучения</b><span>6 уровней · 165 уроков</span></div><div class="level-list">'+levelNav+'</div><p class="lock-explain">🔒 '+(c.id==='level6'?'Это финальный уровень программы.':'Следующий уровень откроется автоматически после сдачи всех уроков текущего.')+'</p><div class="current-course-head"><span>Текущий уровень</span><b>'+esc(c.title)+'</b></div><button class="btn g s" id="toCat">← все курсы</button><h3>'+esc(c.title)+'</h3><div class="m">'+esc(c.forWhom)+'</div>'+
+  const levelNav = DATA.filter(x => /^level\d+$/.test(x.id)).sort((a,b)=>Number(a.id.slice(5))-Number(b.id.slice(5))).map((x,k)=>{ const [done,total]=courseProg(x), can=unlocked(x,0), pct=total?Math.round(done/total*100):0, locked=!can && x.id!==c.id, reason=(levelMeta(x)||{}).paid?'Платный уровень: нажмите, чтобы купить и открыть.':'Уровень откроется после прохождения всех уроков предыдущего уровня.'; return '<button type="button" class="level-link '+(x.id===c.id?'active':'')+'" data-course-go="'+esc(x.id)+'" '+(can||(levelMeta(x)||{}).paid?'':'disabled')+(locked?' title="'+esc(reason)+'"':'')+'><span class="level-progress-ring" style="--level-progress:'+pct+'%"><span class="level-symbol">'+(locked?'🔒':(levelIcons[k]||'✎'))+'</span></span><span class="level-copy"><b>Уровень '+(k+1)+'</b><small>'+esc(x.title.replace(/^Уровень \d+\.\s*/i,''))+'</small></span><span class="level-count">'+pct+'%</span></button>'; }).join('');
+ const side = '<aside class="side"><div class="program-head"><b>Программа обучения</b><span>'+(function(){const lv=DATA.filter(x=>/^level\d+$/.test(x.id));return lv.length+' уровней · '+lv.reduce((n,x)=>n+x.lessons.length,0)+' уроков';})()+'</span></div><div class="level-list">'+levelNav+'</div><p class="lock-explain">🔒 '+(c.id==='level6'?'Это финальный уровень программы.':'Следующий уровень откроется автоматически после сдачи всех уроков текущего.')+'</p><div class="current-course-head"><span>Текущий уровень</span><b>'+esc(c.title)+'</b></div><button class="btn g s" id="toCat">← все курсы</button><h3>'+esc(c.title)+'</h3><div class="m">'+esc(c.forWhom)+'</div>'+
   '<div class="bar"><i style="width:'+Math.round(d/t*100)+'%"></i></div><div class="m">Сдано '+d+' из '+t+(d===t?' · курс пройден':'')+'</div><ol>'+
   c.lessons.map((l,k) => { const s = L(c.id, l.id), un = unlocked(c,k); const mod=(c.modules||[]).find(m=>m.lessonIds.includes(l.id)); const prev=k?c.lessons[k-1]:null; const showMod=mod && (!prev || prev.moduleId!==l.moduleId);
    const lockText = !un ? (k>0 ? 'Сначала сдайте предыдущий урок — тогда этот откроется.' : 'Сначала завершите предыдущий уровень.') : ''; return (showMod?'<li class="modlabel">'+esc(mod.title)+'</li>':'')+'<li><button data-go="'+l.id+'" class="'+(k===i?'cur':'')+'" '+(un?'':'disabled title="'+esc(lockText)+'"')+'><span class="n '+(s.passed?'ok':'')+'">'+(s.passed?'✓':(un?k+1:'🔒'))+'</span><span>'+esc(l.title)+'</span>'+(s.grade?'<span class="g5">'+s.grade+'</span>':'<span class="m">'+l.min+'′</span>')+'</button>'+(lockText?'<small class="lesson-lock-explain">'+esc(lockText)+'</small>':'')+'</li>'; }).join('')+
   '</ol>'+(window.NA_buyHTML ? NA_buyHTML(c) : '')+'<p class="m">Итог курса: '+esc(c.result)+'</p></aside>';
  const qOk = st.quiz >= 2 || authorOn();
  const nx = c.lessons[i+1];
- const theoryPane = les.body ? '<div class="box lesson-body">'+les.body+'</div>' :
+ const theoryPane = les.body ? '<div class="box lesson-body">'+(les.audio&&window.NA_audioHTML?NA_audioHTML(les):'')+les.body+'</div>' :
   (les.slides && les.slides.length ? '<div class="box"><h3>Краткий сценарий вводного видео</h3>'+les.slides.map(sl=>'<div style="margin:10px 0"><b>'+esc(sl.h)+'</b><ul>'+sl.p.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul></div>').join('')+'</div>' : '')+
-  '<div class="box"><h3>Конспект</h3>'+les.theory.map(p => p.startsWith('<pre') ? p : '<p>'+p+'</p>').join('')+
+  '<div class="box"><h3>Конспект</h3>'+(les.audio&&window.NA_audioHTML?NA_audioHTML(les):'')+les.theory.map(p => p.startsWith('<pre') ? p : '<p>'+p+'</p>').join('')+
    '<h3 style="margin-top:16px">Пошагово</h3><ol>'+les.steps.map(s => '<li>'+esc(s)+'</li>').join('')+'</ol>'+
    '<h3 style="margin-top:16px">Было → стало</h3><div class="ex"><div class="b"><b>Слабо</b>'+esc(les.example.bad)+'</div><div class="gd"><b>Сильно</b>'+esc(les.example.good)+'</div></div><p class="hint" style="margin-top:8px">'+esc(les.example.why)+'</p>'+
    '<h3 style="margin-top:16px">Частые ошибки</h3><ul>'+les.mistakes.map(s => '<li>'+esc(s)+'</li>').join('')+'</ul>'+
@@ -1915,7 +1915,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const ru = (n, a, b, c) => { const m = n % 10, h = n % 100; return (m === 1 && h !== 11) ? a : (m >= 2 && m <= 4 && (h < 12 || h > 14)) ? b : c; };
  // цифры из реальных данных
- const CORE = DATA.filter(c => /^level[1-6]$/.test(c.id));
+ const CORE = DATA.filter(c => /^level\d+$/.test(c.id));
  const L = CORE.reduce((s, c) => s + c.lessons.length, 0), M = CORE.reduce((s, c) => s + c.lessons.reduce((t, l) => t + (l.min || 0), 0), 0);
  $('stC').textContent = CORE.length; $('stC').nextElementSibling.textContent = 'уровней';
  $('stL').textContent = L; $('stL').nextElementSibling.textContent = ru(L, 'урок основной программы', 'урока основной программы', 'уроков основной программы');
@@ -2046,19 +2046,20 @@ renderCat(); renderHome(); renderMyCourses(); route();
  window.NA_pill = (c, d, t) => { if (d === t) return 'пройден ✓'; if (!isPaid(c) && !hasLocked(c)) return 'открыт · бесплатно'; if (owns(c) && !hasLocked(c)) return 'куплен · открыт'; return '1-й урок бесплатно · ' + esc((ME.paid[c.id] || {}).price_text || 'платный'); };
  window.NA_buyBtn = c => { const p = ME.paid[c.id]; if (!p && !hasLocked(c)) return '';
   if (ME.logged_in && owns(c)) return '<button class="btn" type="button" onclick="NA_reload()">Обновить доступ</button>';
-  const lbl = /^level[2-6]$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс';
+  const lbl = /^level(?!1$)\d+$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс';
   if (!ME.logged_in) return '<p class="m buy-need">Чтобы купить, сначала войдите через Google, а затем привяжите свой Telegram: так мы увидим вашу покупку и откроем доступ.</p><button class="btn" type="button" onclick="NA_login()">' + lbl + (p ? ' · ' + esc(p.price_text) : '') + ': войти через Google</button>';
   if (!ME.linked_tg) return '<p class="m buy-need">Сначала привяжите свой Telegram, чтобы купить курс: так мы увидим вашу покупку и откроем доступ.</p><button class="btn" type="button" onclick="NA_login()">Привязать Telegram</button>';
-  return '<a class="btn" href="' + esc((p && p.buy_url) || 'https://t.me/otmetki_app_bot?start=buy_' + c.id) + '" target="_blank" rel="noopener">' + (/^level[2-6]$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс') + (p ? ' · ' + esc(p.price_text) : '') + ' ↗</a>' +
+  return '<a class="btn" href="' + esc((p && p.buy_url) || 'https://t.me/otmetki_app_bot?start=buy_' + c.id) + '" target="_blank" rel="noopener">' + (/^level(?!1$)\d+$/.test(c.id) ? 'Разблокировать уровень' : 'Купить курс') + (p ? ' · ' + esc(p.price_text) : '') + ' ↗</a>' +
    (ME.logged_in ? '' : '<button class="btn g" type="button" onclick="NA_login()">Уже купили? Войти через Google</button>'); };
- window.NA_buyHTML = c => { if (!hasLocked(c) && !(/^level[2-6]$/.test(c.id) && isPaid(c) && !owns(c))) return '';
-  return '<div class="buybox"><b>🔒 ' + (/^level[2-6]$/.test(c.id) ? 'Уровень откроется после покупки' : 'Уроки 2–' + c.lessons.length + ' после покупки') + '</b><p class="m">Оплата в Telegram через Tribute. После оплаты бот пришлёт доступ и ссылку в закрытый чат курса.</p>' + window.NA_buyBtn(c) + '</div>'; };
+ window.NA_buyHTML = c => { if (!hasLocked(c) && !(/^level(?!1$)\d+$/.test(c.id) && isPaid(c) && !owns(c))) return '';
+  return '<div class="buybox"><b>🔒 ' + (/^level(?!1$)\d+$/.test(c.id) ? 'Уровень откроется после покупки' : 'Уроки 2–' + c.lessons.length + ' после покупки') + '</b><p class="m">Оплата в Telegram через Tribute. После оплаты бот пришлёт доступ и ссылку в закрытый чат курса.</p>' + window.NA_buyBtn(c) + '</div>'; };
  const st = document.createElement('style');
  st.textContent = '.buybox{margin:14px 0;padding:14px;border-radius:14px;border:1px solid rgba(167,139,250,.35);background:rgba(139,92,246,.1);display:flex;flex-direction:column;gap:8px}.buybox .btn{justify-content:center}.win .btn+.btn{margin-left:8px}';
  document.head.appendChild(st);
  // загрузка купленных уроков
  async function loadContent(){
-  for (const c of DATA) if (hasLocked(c) && owns(c)) {
+  for (const c of DATA) if (hasLocked(c) && owns(c) && c.authorFull) c.lessons = c.authorFull;
+ for (const c of DATA) if (hasLocked(c) && owns(c)) {
    try { const r = await fetch(API + '/school/content?c=' + c.id, {headers: hdr()}); if (r.ok){ const j = await r.json(); if (Array.isArray(j.lessons) && j.lessons.length) c.lessons = j.lessons; } } catch(e) {}
   }
  }
@@ -2292,7 +2293,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  function defaultKey(){
   try { const k = localStorage.getItem(LAST); if (k && find(k)) return k; } catch(e) {}
   let S = {}; try { S = JSON.parse(localStorage.getItem('na2_state') || '{}'); } catch(e) {}
-  for (const c of all().filter(x => /^level[1-6]$/.test(x.id))) for (const l of c.lessons) { const st = (S.c && S.c[c.id] && S.c[c.id][l.id]) || {}; if (!st.passed) return c.id + '|' + l.id; }
+  for (const c of all().filter(x => /^level\d+$/.test(x.id))) for (const l of c.lessons) { const st = (S.c && S.c[c.id] && S.c[c.id][l.id]) || {}; if (!st.passed) return c.id + '|' + l.id; }
   const c0 = all()[0]; return c0 ? c0.id + '|' + c0.lessons[0].id : '';
  }
  function fillSelect(){
