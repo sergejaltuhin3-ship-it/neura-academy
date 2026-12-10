@@ -251,6 +251,7 @@ dialog::backdrop{background:rgba(3,3,8,.6);backdrop-filter:blur(4px)}
 .dlg h3{font:600 22px var(--hf);margin:0 0 8px}
 .dlg p{color:var(--mut);margin:0 0 18px;font-size:15px}
 .dlg .col{display:grid;gap:10px}
+.authbtn{width:100%}.authbtn svg{flex:none}.dlg .col .hint{margin:0}
 .dlg .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--glass2);color:var(--ink);cursor:pointer;font-size:18px}
 /* появление при прокрутке */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -1030,7 +1031,8 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <div class="col">
    <button class="btn" id="dlgGo" type="button">Продолжить обучение</button>
    <p class="hint" id="authOk" hidden></p><p class="hint" id="linkHint" hidden></p>
-   <div id="gBox" class="tgwidget" hidden></div>
+   <button class="btn g authbtn" id="gBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.4 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Войти через Google</span></button>
+   <button class="btn g authbtn" id="tgBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4cc2ff" d="M21.9 3.6 2.9 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15.2c.3-1.3-.5-1.9-1.4-1.5zM9 13.9l9.2-5.8c.4-.3.8-.1.5.2l-7.5 6.8-.3 3.1z"/></svg><span>Войти через Telegram</span></button>
    <div id="tgWidgetBox" class="tgwidget" hidden></div><p class="hint" id="tgWidgetErr" hidden></p>
    <a class="btn" id="tgLogin" href="https://t.me/otmetki_app_bot?start=school" target="_blank" rel="noopener">Войти через Telegram ↗</a><p class="hint" id="tgState" hidden></p><button class="btn g" id="tgOut" type="button" hidden>Выйти</button>
   </div>
@@ -1993,18 +1995,20 @@ renderCat(); renderHome(); renderMyCourses(); route();
   okMsg('✓ ' + txt); refresh(true).then(() => { const d = $('loginDlg'); if (d && d.open) setTimeout(() => { okMsg(''); d.close(); }, 1600); });
  }
  function authKind(){ return ME.linked_tg ? (ME.linked_google ? 'через Telegram и Google' : 'через Telegram') : 'через Google'; }
+ function loadScript(src, onload){ const x = document.createElement('script'); x.async = true; x.src = src; if (onload) x.onload = onload; document.head.appendChild(x); }
  function mountTgWidget(){
-  const tb = $('tgWidgetBox'), gb = $('gBox'), hint = $('linkHint'); if (!tb || !gb) return;
+  const gBtn = $('gBtn'), tgBtn = $('tgBtn'), tb = $('tgWidgetBox'), hint = $('linkHint'); if (!gBtn || !tgBtn || !tb) return;
   const li = !!ME.logged_in;
   const needTg = !!ME.tg_widget && (!li || (li && !ME.linked_tg));
   const needG = !!ME.google_client && (!li || (li && ME.linked_tg && !ME.linked_google));
-  tb.hidden = !needTg; gb.hidden = !needG;
+  const custom = !!ME.tg_bot_id;
+  tgBtn.hidden = !(needTg && custom); tb.hidden = !(needTg && !custom); gBtn.hidden = !needG;
+  const botA = $("tgLogin"); if (botA){ const alt = !!(needTg && custom); botA.textContent = alt ? "Или войти через бота ↗" : "Войти через Telegram ↗"; botA.classList.toggle("g", alt); }
   if (hint){
    hint.hidden = !(li && (needTg || needG));
    hint.textContent = li && needTg ? 'Привяжите Telegram, чтобы купленные курсы были доступны на этом аккаунте и не потерялись.' : (li && needG ? 'Можно привязать Google: вход станет быстрее, а курсы останутся на вашем аккаунте.' : '');
   }
-  if (needTg && !tb.dataset.m){
-   tb.dataset.m = '1';
+  if (needTg && !window.NA_tgAuth){
    window.NA_tgAuth = async u => {
     authMsg('');
     try {
@@ -2018,28 +2022,42 @@ renderCat(); renderHome(); renderMyCourses(); route();
     } catch(e) {}
     authMsg('Не удалось войти. Попробуйте ещё раз или войдите через бота.', true);
    };
-   const sc = document.createElement('script'); sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
-   sc.setAttribute('data-telegram-login', 'otmetki_app_bot'); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-userpic', 'false'); sc.setAttribute('data-radius', '10'); sc.setAttribute('data-request-access', 'write'); sc.setAttribute('data-onauth', 'NA_tgAuth(user)');
-   tb.appendChild(sc);
   }
-  if (needG && !gb.dataset.m){
-   gb.dataset.m = '1';
-   window.NA_gAuth = async resp => {
+  if (needTg && !tb.dataset.m && !tgBtn.dataset.m){
+   if (custom){
+    tgBtn.dataset.m = '1';
+    loadScript('https://telegram.org/js/telegram-widget.js?22');
+    tgBtn.addEventListener('click', () => {
+     authMsg('');
+     if (!window.Telegram || !Telegram.Login) { authMsg('Telegram ещё загружается, нажмите ещё раз.', true); return; }
+     Telegram.Login.auth({bot_id: Number(ME.tg_bot_id), request_access: 'write'}, u => { if (u) window.NA_tgAuth(u); else authMsg('Вход через Telegram отменён или не разрешён для этого сайта. Можно войти через бота ниже.', true); });
+    });
+   } else {
+    tb.dataset.m = '1';
+    const sc = document.createElement('script'); sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+    sc.setAttribute('data-telegram-login', 'otmetki_app_bot'); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-userpic', 'false'); sc.setAttribute('data-radius', '10'); sc.setAttribute('data-request-access', 'write'); sc.setAttribute('data-onauth', 'NA_tgAuth(user)');
+    tb.appendChild(sc);
+   }
+  }
+  if (needG && !gBtn.dataset.m){
+   gBtn.dataset.m = '1';
+   let gClient = null;
+   const gDone = async resp => {
     authMsg('');
+    if (!resp || !resp.access_token){ authMsg('Вход через Google отменён.', true); return; }
     try {
      if (ME.logged_in && ME.linked_tg && !ME.linked_google){
-      const j = await authPost('/school/link/google', {credential: resp.credential}, true);
+      const j = await authPost('/school/link/google', {access_token: resp.access_token}, true);
       if (j && j.ok){ afterAuth('Google привязан'); return; }
       authMsg(j && j.error === 'already_linked' ? 'Этот Google уже привязан к другому Telegram.' : 'Не удалось привязать Google. Попробуйте ещё раз.', true); return;
      }
-     const j = await authPost('/school/login/google', {credential: resp.credential}, false);
+     const j = await authPost('/school/login/google', {access_token: resp.access_token}, false);
      if (j && j.ok && j.sid){ sid = j.sid; try { localStorage.setItem('na2_tg', sid); } catch(e) {} afterAuth('Вы вошли через Google'); return; }
     } catch(e) {}
     authMsg('Не удалось войти через Google. Попробуйте ещё раз.', true);
    };
-   const sg = document.createElement('script'); sg.async = true; sg.defer = true; sg.src = 'https://accounts.google.com/gsi/client';
-   sg.onload = () => { try { google.accounts.id.initialize({client_id: ME.google_client, callback: window.NA_gAuth}); google.accounts.id.renderButton(gb, {type:'standard', theme:'filled_black', size:'large', text:'continue_with', shape:'pill', locale:'ru', width: 240}); } catch(e) { gb.hidden = true; } };
-   document.head.appendChild(sg);
+   loadScript('https://accounts.google.com/gsi/client', () => { try { gClient = google.accounts.oauth2.initTokenClient({client_id: ME.google_client, scope: 'openid email profile', callback: gDone, error_callback: () => authMsg('Вход через Google отменён.', true)}); } catch(e) {} });
+   gBtn.addEventListener('click', () => { authMsg(''); if (!gClient){ authMsg('Google ещё загружается, нажмите ещё раз.', true); return; } gClient.requestAccessToken(); });
   }
  }
  // вход: сайт → Telegram (подтвердить кнопкой) → сайт обновляется сам
