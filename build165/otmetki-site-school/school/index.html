@@ -413,6 +413,42 @@ body[data-app-screen="mentor"] #mentor,
 body[data-app-screen="profile"] #studentProfile,
 body[data-app-screen="course-detail"] #naScreenCourseDetail{min-height:100%;padding-top:34px}
 .na-app-placeholder{min-height:100%;padding:clamp(28px,6vw,72px) 20px;align-items:flex-start;justify-content:center}
+.na-tasks-page{min-height:100%;padding:34px clamp(18px,4vw,48px) 64px}
+.na-tasks-wrap{max-width:1120px;margin:0 auto}
+.na-tasks-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}
+.na-tasks-head h1{margin:8px 0;font:700 clamp(28px,4vw,42px)/1.12 Manrope,sans-serif;color:#f6f7ff}
+.na-tasks-head p{margin:0;color:#aebbd9;font-size:14px}
+.na-task-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.na-task-metric{padding:16px 18px;border:1px solid rgba(156,170,220,.17);border-radius:17px;background:linear-gradient(145deg,rgba(22,29,57,.82),rgba(12,17,36,.9))}
+.na-task-metric b{display:block;font:700 26px/1.1 Manrope,sans-serif;color:#f7f7ff}
+.na-task-metric span{display:block;margin-top:5px;color:#aebbd9;font-size:12px}
+.na-task-filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.na-task-filters button{border:1px solid rgba(190,190,255,.18);border-radius:12px;background:rgba(255,255,255,.04);color:#b8c2df;padding:9px 14px;font:700 13px Manrope,sans-serif;cursor:pointer}
+.na-task-filters button[aria-pressed="true"]{color:#fff;border-color:rgba(167,139,250,.55);background:rgba(139,92,246,.2)}
+.na-task-list{display:grid;gap:13px}
+.na-task-card{padding:19px;border:1px solid rgba(156,170,220,.18);border-radius:19px;background:linear-gradient(145deg,rgba(20,28,55,.88),rgba(10,16,34,.94));min-width:0}
+.na-task-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.na-task-card h2{margin:0;color:#f4f5ff;font:700 17px/1.35 Manrope,sans-serif}
+.na-task-course{margin:5px 0 0;color:#9eacd0;font-size:12px}
+.na-task-status{flex:none;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;background:rgba(139,92,246,.16);color:#cbbcff}
+.na-task-status.sent{background:rgba(251,191,36,.12);color:#fcd879}
+.na-task-status.checked{background:rgba(52,211,153,.12);color:#7ce8bd}
+.na-task-grade{display:flex;align-items:center;gap:10px;margin:15px 0 10px}
+.na-task-grade strong{font:800 25px/1 Manrope,sans-serif;color:#fff}
+.na-task-grade span,.na-task-meta{color:#aebbd9;font-size:12px}
+.na-task-preview{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);color:#d7dcf1;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.na-task-feedback{margin-top:12px;padding-top:12px;border-top:1px solid rgba(190,190,255,.12)}
+.na-task-feedback b{display:block;margin-bottom:5px;color:#dcd7ff;font-size:12px}
+.na-task-feedback p{margin:4px 0;color:#b9c4df;font-size:13px;line-height:1.55}
+.na-task-feedback ul{margin:5px 0 0;padding-left:18px;color:#b9c4df;font-size:12px}
+.na-task-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}
+.na-task-actions .btn{white-space:nowrap}
+.na-task-empty{padding:34px 20px;text-align:center;border:1px dashed rgba(156,170,220,.25);border-radius:18px;background:rgba(255,255,255,.025)}
+.na-task-empty>span{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 12px;border-radius:14px;background:rgba(139,92,246,.16);color:#d5caff;font-size:23px}
+.na-task-empty b{display:block;color:#f1f3ff;font-size:16px}
+.na-task-empty p{max-width:480px;margin:8px auto 16px;color:#aebbd9;font-size:13px}
+@media(max-width:640px){.na-tasks-head{align-items:flex-start;flex-direction:column}.na-task-summary{gap:8px}.na-task-metric{padding:13px 12px}.na-task-metric b{font-size:22px}.na-task-card{padding:15px}.na-task-card-head{flex-direction:column}.na-task-status{order:-1}.na-task-actions{align-items:stretch;flex-direction:column}.na-task-actions .btn{width:100%}}
+
 .na-placeholder-card{width:min(720px,100%);margin:0 auto;padding:clamp(22px,4vw,42px);border:1px solid rgba(156,170,220,.2);border-radius:24px;background:linear-gradient(145deg,rgba(20,29,58,.96),rgba(11,18,39,.97));box-shadow:0 22px 60px #02061755}
 .na-placeholder-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(139,92,246,.18);color:#c5b3ff;font-size:24px}
 .na-placeholder-kicker{margin:18px 0 7px;color:#a99aff;font-size:10px;font-weight:800;letter-spacing:.14em}
@@ -844,8 +880,19 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <div class="na-courses-empty" id="naCoursesEmpty" hidden><span>▦</span><b>Пока нет дополнительных курсов</b><p>Основная программа уже доступна в вашем учебном кабинете. Выберите новое направление в каталоге.</p><a class="btn" href="#app-catalog">Перейти в каталог →</a></div>
  </div>
 </section>
-<section id="naScreenTasks" class="na-app-placeholder" aria-labelledby="naTasksTitle">
- <div class="na-placeholder-card"><span class="na-placeholder-icon">✓</span><p class="na-placeholder-kicker">NEURA ACADEMY · ПРАКТИКА</p><h1 id="naTasksTitle">Мои задания</h1><p>Здесь появится единый список черновиков, отправленных работ и оценок. Существующая проверка заданий продолжает работать внутри уроков.</p><a class="btn g" href="#app-home">Вернуться на главную</a></div>
+<section id="naScreenTasks" class="na-tasks-page" aria-labelledby="naTasksTitle">
+ <div class="na-tasks-wrap">
+  <div class="na-tasks-head"><div><span class="home-kicker">NEURA ACADEMY · ПРАКТИКА</span><h1 id="naTasksTitle">Мои задания</h1><p>Черновики, отправленные работы и результаты проверки из вашего учебного прогресса.</p></div><a class="btn g s" href="#app-courses">Мои курсы ↗</a></div>
+  <div class="na-task-summary" id="naTaskSummary"></div>
+  <div class="na-task-filters" id="naTaskFilters" role="group" aria-label="Фильтр заданий">
+   <button type="button" data-task-filter="all" aria-pressed="true">Все</button>
+   <button type="button" data-task-filter="draft" aria-pressed="false">Черновики</button>
+   <button type="button" data-task-filter="sent" aria-pressed="false">Отправленные</button>
+   <button type="button" data-task-filter="checked" aria-pressed="false">Проверенные</button>
+  </div>
+  <div class="na-task-list" id="naTaskList" aria-live="polite"></div>
+  <div class="na-task-empty" id="naTaskEmpty" hidden><span>✎</span><b id="naTaskEmptyTitle">Пока нет заданий</b><p id="naTaskEmptyText">Откройте урок, выполните практическую работу и сохраните черновик или отправьте её наставнику.</p><a class="btn" href="#app-courses">Перейти к обучению →</a></div>
+ </div>
 </section>
 </main>
 
@@ -1104,6 +1151,51 @@ function renderProfile(){
  const show=localStorage.getItem('na_profile_show')!=='false';$('profileShowCompleted').checked=show;$('profileSmoothScroll').checked=localStorage.getItem('na_profile_smooth')!=='false';$('profileHistoryCount').textContent=done.length+' уроков';$('profileCompleted').hidden=!show;
  $('profileCompleted').innerHTML=done.length?done.slice().reverse().map(x=>'<div class="profile-completed-row"><span class="profile-completed-check">✓</span><span><b>'+esc(x.lesson.title)+'</b><small>'+esc(x.course.title)+' · Урок '+(x.index+1)+'</small></span><strong>'+(x.state.grade?'Оценка '+x.state.grade:'Сдано')+'</strong></div>').join(''):'<div class="profile-empty"><b>Здесь появятся ваши результаты</b><p>Завершите первый урок — и он отобразится в истории.</p></div>';
 }
+let naTaskFilter='all';
+function renderTasks(){
+ const root=$('naTaskList'),empty=$('naTaskEmpty'),summary=$('naTaskSummary');
+ if(!root||!empty||!summary)return;
+ const items=[];
+ DATA.forEach(course=>{
+  course.lessons.forEach((lesson,index)=>{
+   if(!lesson.task)return;
+   const state=((S.c||{})[course.id]||{})[lesson.id]||{};
+   const attempts=Array.isArray(state.att)?state.att:[];
+   const draft=String(state.draft||'').trim();
+   const last=attempts.length?attempts[attempts.length-1]:null;
+   if(!draft&&!attempts.length)return;
+   const status=draft?'draft':(last&&Number(last.grade)>=4?'checked':'sent');
+   items.push({course,lesson,index,state,attempts,last,draft,status});
+  });
+ });
+ const counts={draft:items.filter(x=>x.status==='draft').length,sent:items.filter(x=>x.status==='sent').length,checked:items.filter(x=>x.status==='checked').length};
+ summary.innerHTML='<div class="na-task-metric"><b>'+items.length+'</b><span>заданий с вашей работой</span></div><div class="na-task-metric"><b>'+counts.draft+'</b><span>сохранено в черновиках</span></div><div class="na-task-metric"><b>'+counts.checked+'</b><span>получили оценку 4 или 5</span></div>';
+ document.querySelectorAll('[data-task-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.taskFilter===naTaskFilter)));
+ const shown=items.filter(x=>naTaskFilter==='all'||x.status===naTaskFilter).sort((a,b)=>(b.last?.t||0)-(a.last?.t||0));
+ root.innerHTML=shown.map(x=>{
+  const {course,lesson,index,attempts,last,draft,status}=x;
+  const statusText=status==='draft'?'Черновик':status==='checked'?'Проверено · зачёт':'Отправлено · нужна доработка';
+  const answer=draft||last?.answer||'';
+  const stamp=last?.t?new Date(last.t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const grade=last?'<div class="na-task-grade"><strong>'+Math.max(1,Math.min(5,Number(last.grade)||0))+'/5</strong><span>Оценка наставника · '+attempts.length+' '+(attempts.length===1?'попытка':'попыток')+(stamp?' · '+esc(stamp):'')+'</span></div>':'<div class="na-task-meta">Работа ещё не отправлена на проверку</div>';
+  const feedback=last?'<div class="na-task-feedback"><b>Комментарий ИИ-наставника</b><p>'+esc(last.verdict||'Работа проверена.')+'</p>'+
+   (last.good?.length?'<b>Что получилось</b><ul>'+last.good.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>':'')+
+   (last.fix?.length?'<b>Что улучшить</b><ul>'+last.fix.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>':'')+
+   (last.question?'<p>💬 '+esc(last.question)+'</p>':'')+'</div>':'';
+  return '<article class="na-task-card"><div class="na-task-card-head"><div><h2>'+esc(lesson.task.title||lesson.title)+'</h2><p class="na-task-course">'+esc(course.title)+' · Урок '+(index+1)+': '+esc(lesson.title)+'</p></div><span class="na-task-status '+status+'">'+statusText+'</span></div>'+
+   grade+'<div class="na-task-preview">'+esc(answer.slice(0,900))+(answer.length>900?'…':'')+'</div>'+feedback+
+   '<div class="na-task-actions"><span class="na-task-meta">Критериев проверки: '+(lesson.task.criteria||[]).length+'</span><button class="btn s" type="button" data-task-open="'+esc(course.id)+'" data-task-lesson="'+esc(lesson.id)+'">'+(status==='draft'?'Продолжить задание':'Открыть урок и работу')+' →</button></div></article>';
+ }).join('');
+ const none=shown.length===0;
+ empty.hidden=!none;root.hidden=none;
+ if(none){
+  const title=$('naTaskEmptyTitle'),desc=$('naTaskEmptyText');
+  if(title)title.textContent=items.length?'В этой категории пока нет заданий':'Пока нет сохранённых работ';
+  if(desc)desc.textContent=items.length?'Попробуйте другой фильтр. Ваши черновики и результаты появятся здесь автоматически.':'Откройте урок, пройдите тест и начните практическое задание. Черновик сохранится автоматически.';
+ }
+}
+$('naTaskFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-task-filter]');if(!b)return;naTaskFilter=b.dataset.taskFilter;renderTasks();});
+$('naScreenTasks')?.addEventListener('click',e=>{const b=e.target.closest('[data-task-open]');if(!b)return;go(b.dataset.taskOpen,b.dataset.taskLesson);});
 function openProfile(){location.hash='app-profile';}
 $('profileLoginBtn').addEventListener('click',()=> $('loginBtn').click());
 $('profileShowCompleted').addEventListener('change',e=>{localStorage.setItem('na_profile_show',String(e.target.checked));$('profileCompleted').hidden=!e.target.checked;});
@@ -1239,6 +1331,7 @@ function setAppScreen(screen){
  if (screen === 'home') renderHome();
  if (screen === 'courses') renderMyCourses();
  if (screen === 'profile') renderProfile();
+ if (screen === 'tasks') renderTasks();
  if (screen === 'course-detail') renderCourseDetail();
 }
 function route(){
@@ -1268,7 +1361,7 @@ function route(){
  if (changed) $('study').scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.addEventListener('hashchange', route);
-function rerender(){ renderCat(); renderHome(); renderMyCourses(); renderCatalogCards(); if (cur) renderStudy(); }
+function rerender(){ renderCat(); renderHome(); renderMyCourses(); renderCatalogCards(); renderTasks(); if (cur) renderStudy(); }
 
 /* ---------- урок ---------- */
 function renderStudy(){
