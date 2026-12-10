@@ -1612,7 +1612,7 @@ async function practiceCheck(c, les, st, last){
   if (smp){
    let v;
    if (typeof smp.json === 'function') v = await smp.json(prompt, {modelTier:'default', cache:false});
-   else { const r = await smp(prompt, {modelTier:'default', cache:false}); const m = String(r.text).match(/\{[\s\S]*\}/); v = JSON.parse(m ? m[0] : r.text); }
+   else { const r = await smp(prompt, {modelTier:'default', cache:false}); const m = String(r.text).match(/\{[\s\S]*\}/); v = lenientJson(r.text); }
    if (v && typeof v.grade !== 'undefined'){ v.mode = 'ai'; return v; }
   }
  } catch(e){}
@@ -1737,7 +1737,7 @@ async function submitTask(){
  } else {
   const smp = await sampler();
   if (smp){
-   try { res = await aiCheck(smp, c, les, st, ans); res.mode = 'ai'; }
+   try { res = await aiCheckRetry(smp, c, les, st, ans); res.mode = 'ai'; }
    catch(e){ if (e && e.code === 'rate_limited'){ note.textContent = 'Наставник перегружен, попробуйте через минуту.'; btn.disabled = false; return; } res = null; }
   }
   if (!res) res = localCheck(tk, ans);
@@ -1749,6 +1749,16 @@ async function submitTask(){
  delete st.draft; save();
  renderStudy();
  const box = $('taskBox'); if (box) box.scrollIntoView({behavior:'smooth', block: st.passed ? 'center' : 'start'});
+}
+// ИИ иногда отвечает неровным JSON или не успевает: одна повторная попытка, прежде чем падать на упрощённую проверку
+async function aiCheckRetry(smp, c, les, st, ans){
+ try { return await aiCheck(smp, c, les, st, ans); }
+ catch(e){ if (e && e.code === 'rate_limited') throw e; window.NA_lastAiErr = String((e && e.message) || e); return await aiCheck(smp, c, les, st, ans); }
+}
+function lenientJson(t){
+ t = String(t || ''); const m = t.match(/\{[\s\S]*\}/); let x = m ? m[0] : t;
+ try { return JSON.parse(x); } catch(e) {}
+ x = x.replace(/,\s*([}\]])/g, '$1').replace(/[\u201c\u201d]/g, '"'); return JSON.parse(x);
 }
 async function aiCheck(smp, c, les, st, ans){
  const prev = st.att.slice(-2).map(a => 'Попытка '+a.n+': оценка '+a.grade+'. Замечания: '+a.fix.join(' | ')).join('\n');
@@ -1766,7 +1776,7 @@ async function aiCheck(smp, c, les, st, ans){
  if (imgBlob){ try { const lim = await smp.limits(); if (lim && lim.images) opts.images = [imgBlob]; } catch(e){} }
  let v;
  if (typeof smp.json === 'function') v = await smp.json(prompt, opts);
- else { const r = await smp(prompt, opts); const m = String(r.text).match(/\{[\s\S]*\}/); v = JSON.parse(m ? m[0] : r.text); }
+ else { const r = await smp(prompt, opts); const m = String(r.text).match(/\{[\s\S]*\}/); v = lenientJson(r.text); }
  if (!v || typeof v.grade === 'undefined') throw new Error('bad');
  return v;
 }
