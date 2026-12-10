@@ -376,6 +376,14 @@ textarea.code{font:14px/1.5 ui-monospace,Consolas,monospace}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 .side .modlabel{list-style:none;padding:12px 8px 4px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+
+/* Neura Academy · accessible feedback toast */
+.na-toast{position:fixed;z-index:1200;left:50%;bottom:max(24px,env(safe-area-inset-bottom));width:min(560px,calc(100vw - 32px));padding:15px 18px;border:1px solid rgba(251,191,36,.34);border-radius:16px;background:rgba(24,22,35,.96);color:#f7f4ff;box-shadow:0 18px 55px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.07);font:600 14px/1.55 Manrope,system-ui,sans-serif;backdrop-filter:blur(18px);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.na-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.na-toast:before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 1px 0;border-radius:50%;background:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.65)}
+.na-toast[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.na-toast{transition:none}}
+
 </style>
 <style id="otmetki-premium-refresh">
 
@@ -415,6 +423,7 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
 <link rel="stylesheet" href="./learning-app.css?v=1">
 </head>
 <body>
+<div id="naToast" class="na-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <div class="bgfx" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
 
@@ -821,8 +830,20 @@ document.querySelector('.home-quick-grid').addEventListener('click',e=>{const b=
 /* ---------- маршруты: #photo, #photo-p2 ---------- */
 let cur = null, curL = null, activePane = 'theory';
 function unlocked(c, i){ if (i > 0 && c.lessons[i] && c.lessons[i].locked) return false; return S.author || (courseUnlocked(c) && (i === 0 || L(c.id, c.lessons[i-1].id).passed)); }
+let schoolToastTimer = null;
+function showSchoolToast(message){
+ const toast = $('naToast'); if (!toast) return;
+ toast.textContent = message;
+ toast.hidden = false;
+ requestAnimationFrame(() => toast.classList.add('is-visible'));
+ clearTimeout(schoolToastTimer);
+ schoolToastTimer = setTimeout(() => {
+  toast.classList.remove('is-visible');
+  setTimeout(() => { if (!toast.classList.contains('is-visible')) toast.hidden = true; }, 220);
+ }, 4200);
+}
 function go(cid, lid){
- const c = DATA.find(x => x.id === cid); if (!c) return; if (!S.author && !courseUnlocked(c)){ alert('Сначала завершите предыдущий уровень. Переходы в полной программе открываются последовательно.'); return; }
+ const c = DATA.find(x => x.id === cid); if (!c) return; if (!S.author && !courseUnlocked(c)){ showSchoolToast('Сначала завершите предыдущий уровень. Переходы в полной программе открываются последовательно.'); return; }
  let i = lid ? c.lessons.findIndex(l => l.id === lid) : -1;
  if (i < 0){ i = c.lessons.findIndex(l => !L(c.id, l.id).passed); if (i < 0) i = c.lessons.length - 1; }
  while (i > 0 && !unlocked(c, i)) i--;
