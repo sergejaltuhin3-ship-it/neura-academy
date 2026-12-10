@@ -856,6 +856,14 @@ footer{border-top:1px solid rgba(190,190,255,.12)}
   <div class="pz-row"><button class="btn" id="pzSend" type="button">Отправить нейросети</button><span class="hint" id="pzNote">Запрос уйдёт в нейросеть. Не просите опасный, незаконный или взрослый контент.</span></div>
   <div class="pz-out" id="pzOut" hidden></div>
   <div class="pz-prevwrap" id="pzPrevWrap" hidden><h3 id="pzPrevT">Предпросмотр приложения</h3><p class="note" id="pzStandRes" hidden></p><div class="pz-addr" id="pzAddr" hidden></div><iframe class="pz-prev" id="pzPrev" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Предпросмотр мини-приложения"></iframe><p class="hint">Приложение запущено в изолированном окне без доступа к данным школы и вашего аккаунта. Чтобы изменить его, напишите новый запрос: «добавь кнопку…», «сделай тёмную тему…».</p><div class="pz-row"><button class="btn g s" id="pzCopy" type="button">Скопировать код</button></div></div>
+  <details class="pz-out" id="ideaBox"><summary><b>💡 Предложить идею автору школы</b> (по желанию)</summary>
+   <p class="hint">Есть хорошая идея проекта или запроса? Автор школы прочитает её и, возможно, предложит сделать проект вместе. <b>Идея остаётся за вами.</b> Школа использует её только по договорённости с вами и ничего не копирует без вашего согласия. Если не отметить согласие, ничего не отправится и не сохранится.</p>
+   <div class="pz-row"><input id="ideaTitle" maxlength="120" placeholder="Название идеи" aria-label="Название идеи" style="flex:1;min-width:0"></div>
+   <textarea id="ideaDesc" maxlength="3000" placeholder="Опишите идею: что делает, для кого, чем полезна" style="min-height:90px"></textarea>
+   <div class="pz-row"><input id="ideaContact" maxlength="200" placeholder="Как с вами связаться (Telegram или почта)" aria-label="Контакт" style="flex:1;min-width:0"></div>
+   <label class="pz-row" style="gap:8px"><input type="checkbox" id="ideaConsent"><span>Я согласен(на), что школа сохранит мою идею и мой запрос и свяжется со мной по указанному контакту. Идея остаётся моей.</span></label>
+   <div class="pz-row"><button class="btn" type="button" id="ideaSend">Отправить идею</button><span class="hint" id="ideaNote"></span></div>
+  </details>
  </div>
 </section>
 <section id="mentor">
@@ -2133,6 +2141,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  }, 4000);
  window.NA_isOwner = () => !!ME.is_owner;
  window.NA_isLoggedIn = () => !!ME.logged_in;
+ window.NA_me = () => ({email: ME.email || '', name: ME.name || '', tg: !!ME.linked_tg});
  window.NA_reload = refresh;
  // подписка на закрытую группу: на телефоне открываем Telegram, на компьютере веб-страницу оплаты
  { const sl = $("subLink"); if (sl && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) sl.href = sl.dataset.tg; }
@@ -2338,6 +2347,7 @@ renderCat(); renderHome(); renderMyCourses(); route();
  const all = () => (window.COURSE_DATA || []).filter(c => c.lessons && c.lessons.length);
  let mode = 'text', key = '', lastCode = '';
   const PZ_API = 'https://otmetki-bot.sergejaltuhin3.workers.dev/school/practice';
+  const IDEA_API = 'https://neura-author.sergejaltuhin3.workers.dev/idea';
  const STANDS = [
   {id:'w1', kind:'project', mods:['3.4'], title:'Сайт: от запроса до домена', virus:false, act:'', items:[], rule:'',
    sit:'Сквозной проект: вы собираете сайт-визитку, проверяете его на ошибки, «покупаете» домен (учебная симуляция, никаких настоящих покупок) и прописываете DNS, чтобы сайт открылся по адресу. Задание сдано, когда пройдены все этапы.',
@@ -2680,6 +2690,25 @@ renderCat(); renderHome(); renderMyCourses(); route();
   $('pzEx').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ $('pzIn').value = $('pzEx')._l[+b.dataset.i]; $('pzIn').focus(); } });
   $('pzStand').innerHTML = STANDS.map(x => '<option value="' + x.id + '">Блок ' + x.mods[0] + ': ' + esc(x.title) + '</option>').join(''); $('pzStand').addEventListener('change', showStand); pick();
   window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'stand' || e.source !== $('pzPrev').contentWindow || mode !== 'stand' || !lastCode || !standDone || isB(curStand())) return; const r = $('pzStandRes'); r.hidden = false; r.className = 'note ' + (d.solved ? 'ok' : 'bad'); r.textContent = d.solved ? '✓ Задача решена: все нужные элементы обработаны, лишнего не тронуто.' : (d.wrong ? 'Есть ошибка: затронуто лишних элементов ' + d.wrong + '. Уточните запрос и повторите.' : 'Пока не всё: осталось необработанных элементов ' + d.missed + '. Уточните запрос.'); });
+  let lastQ = ''; $('pzSend').addEventListener('click', () => { const v = $('pzIn').value.trim(); if (v.length > 4) lastQ = v; }, true);
+  $('ideaBox').addEventListener('toggle', () => { if (!$('ideaBox').open) return; const m = window.NA_me ? NA_me() : {}; if (!$('ideaContact').value && m.email) $('ideaContact').value = m.email; if (!$('ideaDesc').value && lastQ) $('ideaDesc').value = 'Мой запрос: ' + lastQ; });
+  $('ideaSend').addEventListener('click', async () => {
+   const note = $('ideaNote'), t = $('ideaTitle').value.trim(), d = $('ideaDesc').value.trim(); note.textContent = '';
+   if (!$('ideaConsent').checked){ note.textContent = 'Без согласия идея не отправляется и не сохраняется.'; return; }
+   if (t.length < 3 || d.length < 10){ note.textContent = 'Напишите название и описание идеи.'; return; }
+   if (looksLikeToken(t + ' ' + d)){ note.textContent = 'Похоже, в тексте есть токен или пароль. Удалите его.'; return; }
+   $('ideaSend').disabled = true; note.textContent = 'Отправляю…';
+   let score = null, sn = '';
+   try { const smp = await sampler(); const r = await smp('Оцени идею ученика по шкале 1-5 (5: оригинальная, полезная и выполнимая). Идея: «' + t.slice(0, 120) + '». Описание: ' + d.slice(0, 800) + '. Верни ТОЛЬКО JSON {"score":число,"note":"одна короткая фраза почему"}', {modelTier: 'quick', cache: false}); const m = String((r && r.text) || '').match(/\{[\s\S]*\}/); const j = JSON.parse(m ? m[0] : '{}'); score = Math.round(+j.score) || null; sn = String(j.note || '').slice(0, 300); } catch(e) {}
+   const me = window.NA_me ? NA_me() : {}, f = find(key);
+   try {
+    const r = await fetch(IDEA_API, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({title: t, desc: d, prompt: lastQ, contact: $('ideaContact').value.trim(), name: me.name || '', consent: true, score: score, scoreNote: sn, lesson: f ? f.c.id + '-' + f.l.id : '', stand: $('pzStand') ? $('pzStand').value : ''})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok){ note.textContent = j.error || 'Не удалось отправить, попробуйте позже.'; }
+    else { note.textContent = '✓ Спасибо! Идея отправлена автору школы.'; $('ideaTitle').value = ''; $('ideaDesc').value = ''; $('ideaConsent').checked = false; }
+   } catch(e){ note.textContent = 'Нет связи, попробуйте позже.'; }
+   $('ideaSend').disabled = false;
+  });
   $('pzProj').addEventListener('click', projClick);
   $('pzSend').addEventListener('click', send);
   $('pzCopy').addEventListener('click', () => { try { navigator.clipboard.writeText(lastCode); $('pzNote').textContent = 'Код скопирован.'; } catch(e) {} });
